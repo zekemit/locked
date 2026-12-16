@@ -26,6 +26,7 @@ jobs:
   e2e:
     needs: check
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -34,7 +35,9 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Chrome for Testing (supports --load-extension)
         run: npx --yes @puppeteer/browsers install chrome@stable --path "$RUNNER_TEMP/chrome" | tee "$RUNNER_TEMP/chrome.txt"
-      - name: Run spikes and e2e
+      - name: Real-Chrome e2e (all slices) and spikes
         run: |
           export CHROME_PATH="$(awk '{print $2}' "$RUNNER_TEMP/chrome.txt" | tail -1)"
+          "$CHROME_PATH" --version
+          xvfb-run -a pnpm test:e2e
           xvfb-run -a pnpm spikes

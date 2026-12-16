@@ -2,7 +2,7 @@ name: deploy-web
 on:
   push:
     branches: [main]
-    paths: ['apps/web/**', 'packages/**', 'pnpm-lock.yaml', '.github/workflows/deploy-web.yml']
+    paths: ['apps/web/**', 'packages/**']
   workflow_dispatch:
 permissions:
   contents: read
@@ -10,7 +10,19 @@ concurrency:
   group: deploy-web
   cancel-in-progress: false
 jobs:
+  # Slice S7 creates apps/web. Until it exists there is nothing to deploy, so the run ends here, green.
+  gate:
+    runs-on: ubuntu-latest
+    outputs:
+      has_web: ${{ steps.probe.outputs.has_web }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: probe
+        run: |
+          if [ -f apps/web/package.json ] && [ -f apps/web/wrangler.jsonc ]; then echo "has_web=true" >> "$GITHUB_OUTPUT"; else echo "has_web=false" >> "$GITHUB_OUTPUT"; echo "apps/web does not exist yet (slice S7): skipping deploy." >> "$GITHUB_STEP_SUMMARY"; fi
   deploy:
+    needs: gate
+    if: needs.gate.outputs.has_web == 'true'
     runs-on: ubuntu-latest
     environment: production
     steps:

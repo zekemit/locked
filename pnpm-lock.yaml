@@ -75,6 +75,9 @@ importers:
       tailwindcss:
         specifier: 4.3.5
         version: 4.3.5
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(@types/node@22.20.8)(vite@8.4.4(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
 
   apps/web:
     dependencies:
@@ -117,6 +120,10 @@ importers:
         version: 4.174.0(@types/node@22.20.8)(vitest@5.1.2(@types/node@22.20.8)(vite@8.4.4(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)))
 
   e2e:
+    dependencies:
+      '@locked/core':
+        specifier: workspace:*
+        version: link:../packages/core
     devDependencies:
       '@tailwindcss/vite':
         specifier: 4.3.5

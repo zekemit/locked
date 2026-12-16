@@ -52,6 +52,7 @@ export async function launchExt(opts: LaunchOptions = {}): Promise<Ext> {
     '--host-resolver-rules=MAP *.test 127.0.0.1',
     '--no-proxy-server',
     '--no-first-run',
+    '--disable-dev-shm-usage',
     ...(opts.debugPort ? [`--remote-debugging-port=${opts.debugPort}`] : []),
     '--no-default-browser-check',
     ...(opts.secureOrigins?.length ? [`--unsafely-treat-insecure-origin-as-secure=${opts.secureOrigins.join(',')}`] : []),
