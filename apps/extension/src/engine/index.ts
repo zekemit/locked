@@ -5,6 +5,8 @@ import { onAlarm, onIdleState, onStartup, onTabActivity, onTabClosed } from './h
 import { onNavigation } from './navGuard.ts';
 import { ready, reconcileLocked, type ReconcileReport } from './reconcile.ts';
 import { sweep } from './sweep.ts';
+import { mirrorToSync } from './syncMirror.ts';
+import type { SyncStatus } from '@locked/core';
 
 /** The engine as the service worker sees it. Built once per worker lifetime from ports; all state it holds is rebuilt from storage. */
 export interface Engine {
@@ -20,6 +22,8 @@ export interface Engine {
   /** Runs a reconcile under the mutex (used by tests and the dev console). */
   reconcile(reason: string): Promise<ReconcileReport>;
   sweep(): Promise<number>;
+  /** Pushes local settings to sync now (tests and the dev console); the regular path is the one-minute tick and every command. */
+  mirror(force?: boolean): Promise<SyncStatus>;
 }
 
 export function createEngine(ports: Ports): Engine {
@@ -36,6 +40,7 @@ export function createEngine(ports: Ports): Engine {
     startup: (reason) => onStartup(ctx, reason),
     reconcile: (reason) => ctx.mutex.run(() => reconcileLocked(ctx, reason)),
     sweep: () => ctx.mutex.run(async () => sweep(ctx)),
+    mirror: (force = false) => ctx.mutex.run(() => mirrorToSync(ctx, { force })),
   };
 }
 

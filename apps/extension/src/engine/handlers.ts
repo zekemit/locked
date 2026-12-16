@@ -19,6 +19,7 @@ import { reconcileLocked, ready } from './reconcile.ts';
 import { loadState } from './state.ts';
 import { pruneOldStats, readStats, writeStats } from './stats.ts';
 import { sweep } from './sweep.ts';
+import { mirrorToSync } from './syncMirror.ts';
 
 const GATE_STALE_MS = 30 * 60_000;
 const LogsSchema = z.array(OverrideLogSchema);
@@ -70,6 +71,7 @@ export async function onAlarm(ctx: Ctx, name: string): Promise<void> {
       case 'sched:tick':
         await pruneGates(ctx);
         await meterStepLocked(ctx, { kind: 'tick' });
+        await mirrorToSync(ctx);
         return;
       case 'alw':
         await meterStepLocked(ctx, { kind: 'tick' });
@@ -108,5 +110,6 @@ export async function onStartup(ctx: Ctx, reason: string): Promise<void> {
   await ctx.mutex.run(async () => {
     await reconcileLocked(ctx, reason);
     await sweep(ctx);
+    await mirrorToSync(ctx);
   });
 }

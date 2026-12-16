@@ -38,6 +38,7 @@ import type { Ctx } from './context.ts';
 import { newId } from './ids.ts';
 import { reconcileLocked, ready } from './reconcile.ts';
 import { sweep } from './sweep.ts';
+import { mirrorToSync } from './syncMirror.ts';
 import { loadState, type LoadedState } from './state.ts';
 import { readStats, writeStats } from './stats.ts';
 
@@ -73,6 +74,7 @@ async function commitConfig(ctx: Ctx, st: LoadedState, change: ConfigChange): Pr
 async function finish(ctx: Ctx, reason: string, data: unknown = {}): Promise<Response> {
   await reconcileLocked(ctx, reason);
   await sweep(ctx);
+  await mirrorToSync(ctx);
   return okResponse(data);
 }
 
@@ -105,11 +107,58 @@ async function frictionGate(ctx: Ctx, st: LoadedState, sender: Sender, cmd: Comm
   return null;
 }
 
+const EDIT_TEXT: Record<string, string> = {
+  rule_removed: 'Removed a site',
+  rule_disabled: 'Turned off a site',
+  rule_narrowed: 'Narrowed a site pattern',
+  set_removed: 'Removed a block set',
+  set_disabled: 'Turned off a block set',
+  schedule_reduced: 'Shortened a schedule',
+  mode_relaxed: 'Relaxed a block mode',
+  session_shortened: 'Shortened a focus session',
+  allowance_raised: 'Raised a daily limit',
+  cooling_off_lowered: 'Lowered the cooling-off',
+  reason_relaxed: 'Relaxed the reason requirement',
+  override_duration_raised: 'Raised the override length',
+};
+
+/** A weakening edit that passed the cooling-off is written to the same journal as overrides, with `kind: 'edit'` (I-STO-03). */
+async function journalEdit(ctx: Ctx, st: LoadedState, sender: Sender, reasons: ReadonlyArray<{ kind: string; setId?: string; ruleId?: string }>, coolingOffSec: number): Promise<void> {
+  const { storage, env } = ctx.ports;
+  const first = reasons[0];
+  if (!first) return;
+  const set = st.sets.find((x) => x.id === first.setId);
+  const rule = st.rules.find((x) => x.id === first.ruleId);
+  const what = [...new Set(reasons.map((r) => EDIT_TEXT[r.kind] ?? r.kind))].join('; ');
+  const log: OverrideLog = OverrideLogSchema.parse({
+    id: newId(env),
+    timestamp: st.now,
+    domain: rule?.pattern ?? set?.name ?? '',
+    attemptedUrl: '',
+    ruleId: first.ruleId ?? '',
+    setId: first.setId ?? '',
+    category: 'other',
+    reason: set ? `${what} in "${set.name}"` : what,
+    durationMin: 0,
+    coolingOffCompletedSec: coolingOffSec,
+    incognito: sender.incognito,
+    kind: 'edit',
+  });
+  const month = env.clock().parts(st.now).dateKey.slice(0, 7);
+  const raw = (await storage.get('local', K.log(month)))[K.log(month)];
+  const logs = parseStored('log', raw, LogsSchema, [] as OverrideLog[], st.now).value;
+  await storage.set('local', { [K.log(month)]: capOverrideLog([...logs, log]) });
+}
+
 async function applyEdit(ctx: Ctx, st: LoadedState, sender: Sender, cmd: Command, after: { sets: BlockSet[]; rules: BlockRule[] }): Promise<Response | null> {
   const c = classifyEdit({ sets: st.sets, rules: st.rules }, after);
   if (!c.weakening) return null;
   const ids = new Set(c.reasons.flatMap((r) => (r.setId ? [r.setId] : [])));
-  return frictionGate(ctx, st, sender, cmd, st.sets.filter((s) => ids.has(s.id)));
+  const affected = st.sets.filter((s) => ids.has(s.id));
+  const gated = await frictionGate(ctx, st, sender, cmd, affected);
+  if (gated) return gated;
+  await journalEdit(ctx, st, sender, c.reasons, friction(affected.length > 0 ? affected : st.sets).coolingOffSec);
+  return null;
 }
 
 // --- Command handlers -------------------------------------------------------------------------------------------------------
@@ -321,7 +370,23 @@ async function snapshotCommand(ctx: Ctx, st: LoadedState, cmd: Extract<Command, 
     now: st.now,
     readOnly: st.readOnly,
     degraded: snap?.degraded ?? null,
-    sets: st.sets.map((s) => ({ id: s.id, name: s.name, mode: s.mode, enabled: s.enabled, active: snap?.activeSetIds.includes(s.id) ?? false, rules: rulesOf(st, s.id).length })),
+    sets: st.sets.map((s) => ({
+      id: s.id,
+      name: s.name,
+      mode: s.mode,
+      enabled: s.enabled,
+      active: snap?.activeSetIds.includes(s.id) ?? false,
+      rules: rulesOf(st, s.id).length,
+      schedules: s.schedules,
+      ...(s.dailyAllowanceSec === undefined ? {} : { dailyAllowanceSec: s.dailyAllowanceSec }),
+      ...(s.sessionEndsAt === undefined ? {} : { sessionEndsAt: s.sessionEndsAt }),
+      coolingOffSec: s.coolingOffSec,
+      requireOverrideReason: s.requireOverrideReason,
+      minReasonLength: s.minReasonLength,
+      maxOverrideDurationMin: s.maxOverrideDurationMin,
+      usedTodaySec: st.usage[s.id] ?? 0,
+    })),
+    prefs: st.prefs,
     overrides: st.overrides.filter((o) => st.now < o.expiresAt),
     today: { blockedAttempts: st.stats.blockedAttempts, overrideCount: st.stats.overrideCount, estimatedSecondsSaved: st.stats.estimatedSecondsSaved },
     tab: tab === null ? null : tab.action === 'block' ? { blocked: true, scope: tab.scope } : { blocked: false, reason: tab.reason },

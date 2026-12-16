@@ -5,6 +5,7 @@ import type {
   BlockSetSchema,
   DailyStatsSchema,
   DegradedSchema,
+  SyncStatusSchema,
   GateRecordSchema,
   LastReconcileSchema,
   MeterCkptSchema,
@@ -50,4 +51,5 @@ export type MeterStateRecord = z.infer<typeof MeterStateSchema>;
 export type MeterCkpt = z.infer<typeof MeterCkptSchema>;
 export type GateRecord = z.infer<typeof GateRecordSchema>;
 export type Degraded = z.infer<typeof DegradedSchema>;
+export type SyncStatus = z.infer<typeof SyncStatusSchema>;
 export type LastReconcile = z.infer<typeof LastReconcileSchema>;

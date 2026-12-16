@@ -62,7 +62,10 @@ export const OverrideLogSchema = z.object({
   setId: z.string(),
   category: OverrideCategorySchema,
   reason: z.string(),
-  durationMin: z.number().int().positive(),
+  /** Zero for a journaled settings edit. */
+  durationMin: z.number().int().nonnegative(),
+  /** Absent means an override. `edit` is a weakening settings change that passed the cooling-off (D11). */
+  kind: z.enum(['override', 'edit']).optional(),
   coolingOffCompletedSec: z.number().nonnegative(),
   incognito: z.boolean(),
 });
@@ -130,6 +133,19 @@ export const DegradedSchema = z.object({
   reason: z.enum(DEGRADED_REASONS),
   at: z.number().nonnegative(),
   detail: z.string().max(300).optional(),
+});
+
+/** The sync mirror state (local area). `paused` means local keeps working and nothing is written to sync (I-STO-01). */
+export const SyncStatusSchema = z.object({
+  state: z.enum(['off', 'ok', 'paused']),
+  reason: z.enum(['quota', 'write_failed']).optional(),
+  message: z.string().max(300).optional(),
+  at: z.number().nonnegative(),
+  lastWriteAt: z.number().nonnegative(),
+  bytes: z.number().nonnegative(),
+  items: z.number().int().nonnegative(),
+  rev: z.number().int().nonnegative(),
+  hash: z.string(),
 });
 
 export const LastReconcileSchema = z.object({

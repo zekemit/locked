@@ -30,7 +30,7 @@ export const K = {
   log: (m: string) => `log:${month(m)}`,
   stats: (d: string) => `stats:${dateKey(d)}`,
   meterCkpt: 'meter:ckpt',
-  engine: { dnrHash: 'engine:dnrHash', epoch: 'engine:epoch', lastReconcile: 'engine:lastReconcile', degraded: 'engine:degraded' },
+  engine: { dnrHash: 'engine:dnrHash', epoch: 'engine:epoch', lastReconcile: 'engine:lastReconcile', degraded: 'engine:degraded', sync: 'engine:sync' },
   quarantine: (ts: number) => `quarantine:${Math.trunc(ts)}`,
   // sync (mirror)
   syncMeta: 's:meta',
@@ -44,6 +44,9 @@ export const K = {
   extRateLimit: 'ext:rl',
   dedupe: 'dedupe:blocks',
 } as const;
+
+/** Prefix shared by every set's rule list (`cfg:rules:<setId>`); pages use it to find the sets whose rules they should read. */
+export const RULES_KEY_PREFIX = 'cfg:rules:';
 
 export const STORAGE_KEY_PREFIXES: readonly string[] = ['cfg:', 'ovr:', 'log:', 'stats:', 'meter:', 'engine:', 'quarantine:', 's:', 'gate:', 'matcher:', 'ext:', 'dedupe:'];
 
@@ -65,6 +68,7 @@ export const ALL_KEY_PATTERNS: readonly KeyPattern[] = [
   { area: 'local', re: /^engine:epoch$/ },
   { area: 'local', re: /^engine:lastReconcile$/ },
   { area: 'local', re: /^engine:degraded$/ },
+  { area: 'local', re: /^engine:sync$/ },
   { area: 'local', re: /^quarantine:\d+$/ },
   { area: 'sync', re: /^s:meta$/ },
   { area: 'sync', re: /^s:set:[A-Za-z0-9_-]{12}$/ },
