@@ -1,0 +1,2152 @@
+{
+  "schema": "locked.tests/1",
+  "project": "Locked",
+  "stage": "2 (Slice 0 complete; S1 onward not started)",
+  "generated": "2026-12-16",
+  "how_to_read": "Each test is a requirement. Stage 2 slices write the test red first, then the code. A slice is done when every test assigned to it passes and S0 spikes have recorded results in architecture.md section 12. Slice 0 results are recorded in the status field; Andrew locked this contract on 2026-12-16.",
+  "runners": {
+    "vitest": "packages/core and pure UI helpers, Node 22, fixed seeds, LocalClock injected (no reliance on process TZ)",
+    "playwright": "Chromium with the built extension loaded in a persistent context; test-only clock hook compiled out of production builds (asserted by I-MAN-01)",
+    "curl": "HTTP assertions against wrangler dev (local) and the live hostname (post-deploy)",
+    "script": "Node scripts in tooling/ for manifest, lint, bundle and CSS audits"
+  },
+  "edge_case_index": {
+    "E01": "SW termination during cooling-off",
+    "E02": "SW termination during override expiry",
+    "E03": "SW termination during allowance metering",
+    "E04": "Scheduled transitions while SW asleep or browser closed",
+    "E05": "Alarm limits and persistence",
+    "E06": "DNR quotas and regex limits",
+    "E07": "Priority collisions",
+    "E08": "web_accessible_resources and gate URL contract",
+    "E09": "SPA and SW-served navigation bypass",
+    "E10": "Already-open tabs",
+    "E11": "Normalization and wildcards",
+    "E12": "Self-block and protected schemes or hosts",
+    "E13": "Incognito",
+    "E14": "Self-bypass through weakening edits",
+    "E15": "DST, timezone and clock skew",
+    "E16": "Storage quotas, chunking, concurrency, migration",
+    "E17": "externally_connectable bridge",
+    "E18": "Cloudflare static assets, headers, DNS",
+    "E19": "Update, permissions, store review",
+    "E20": "Gate UX loops and validation",
+    "E21": "Privacy and egress",
+    "E22": "Accessibility, motion and design discipline"
+  },
+  "gates": {
+    "slice_exit": "All P0 tests of the slice pass; P1 tests pass or carry a dated waiver in architecture.md",
+    "release": "All P0 and P1 pass on Chrome stable and Chrome beta; V-A11Y-01 and C-HDR-01..04 green on the deployed hostname"
+  },
+  "counts": {
+    "total": 146,
+    "by_layer": {
+      "spike": 9,
+      "unit": 62,
+      "integration": 42,
+      "cloudflare": 14,
+      "ui": 19
+    },
+    "by_priority": {
+      "P0": 112,
+      "P1": 34
+    },
+    "by_slice": {
+      "S0": 12,
+      "S1": 13,
+      "S2": 48,
+      "S3": 31,
+      "S4": 2,
+      "S5": 3,
+      "S6": 6,
+      "S7": 18,
+      "S8": 13
+    },
+    "by_status": {
+      "passed": 70,
+      "info_recorded": 2,
+      "pending_live_deploy": 1,
+      "not_started": 73
+    }
+  },
+  "tests": [
+    {
+      "id": "S-01",
+      "layer": "spike",
+      "area": "dnr",
+      "title": "DNR redirect via regexSubstitution to chrome-extension://<id>/blocked.html#\\0 loads and redirects in Chrome stable",
+      "expect": "PASSED (see architecture.md section 12). Rule accepted; navigation lands on the gate; hash holds the exact original URL; userinfo-aware form closes the http://user@host bypass.",
+      "refs": [
+        "E08"
+      ],
+      "priority": "P0",
+      "slice": "S0",
+      "runner": "playwright",
+      "status": "passed"
+    },
+    {
+      "id": "S-02",
+      "layer": "spike",
+      "area": "wars",
+      "title": "web_accessible_resources limited to blocked.html is sufficient for redirects from link click, typed URL, bookmark, cross-origin initiator, window.open",
+      "expect": "Gate renders with scripts, styles and fonts loaded; fetch of chrome-extension://id/options.html from a web page fails.",
+      "refs": [
+        "E08"
+      ],
+      "priority": "P0",
+      "slice": "S0",
+      "runner": "playwright",
+      "status": "passed"
+    },
+    {
+      "id": "S-03",
+      "layer": "spike",
+      "area": "wars",
+      "title": "use_dynamic_url compatibility with DNR regexSubstitution redirect",
+      "expect": "Documented result; expected incompatible, so blocked.html stays at a static URL.",
+      "refs": [
+        "E08"
+      ],
+      "priority": "P1",
+      "slice": "S0",
+      "runner": "playwright",
+      "status": "info_recorded"
+    },
+    {
+      "id": "S-04",
+      "layer": "spike",
+      "area": "manifest",
+      "title": "declarativeNetRequestWithHostAccess alone (no declarativeNetRequest permission) supports redirect and allow rules with <all_urls> host permission",
+      "expect": "Rules install and match; install warning text recorded.",
+      "refs": [
+        "E06",
+        "E19"
+      ],
+      "priority": "P0",
+      "slice": "S0",
+      "runner": "playwright",
+      "status": "passed"
+    },
+    {
+      "id": "S-05",
+      "layer": "spike",
+      "area": "cloudflare",
+      "title": "_headers applied to SPA-fallback responses; effect of listing _headers in .assetsignore",
+      "expect": "curl -I on /insights shows all headers; result decides .assetsignore content.",
+      "refs": [
+        "E18"
+      ],
+      "priority": "P0",
+      "slice": "S0",
+      "runner": "curl",
+      "status": "pending_live_deploy"
+    },
+    {
+      "id": "S-06",
+      "layer": "spike",
+      "area": "alarms",
+      "title": "alarms.create with a name over 1,024 bytes on current Chrome stable; persistAcrossSessions option accepted",
+      "expect": "Error type and message captured; adapter catches it. persistAcrossSessions:true accepted.",
+      "refs": [
+        "E05"
+      ],
+      "priority": "P0",
+      "slice": "S0",
+      "runner": "playwright",
+      "status": "passed"
+    },
+    {
+      "id": "S-07",
+      "layer": "spike",
+      "area": "alarms",
+      "title": "One-shot alarm with when < 30 s from now on current Chrome stable",
+      "expect": "Observed fire latency recorded; decides allowance-boundary clamp.",
+      "refs": [
+        "E05",
+        "E03"
+      ],
+      "priority": "P1",
+      "slice": "S0",
+      "runner": "playwright",
+      "status": "info_recorded"
+    },
+    {
+      "id": "S-08",
+      "layer": "spike",
+      "area": "cloudflare",
+      "title": "Hub CSP style-src self (no unsafe-inline) with React 19 + Tailwind v4 production build",
+      "expect": "Zero securitypolicyviolation events on all routes.",
+      "refs": [
+        "E18"
+      ],
+      "priority": "P1",
+      "slice": "S0",
+      "runner": "playwright",
+      "status": "passed"
+    },
+    {
+      "id": "S-09",
+      "layer": "spike",
+      "area": "sw",
+      "title": "SW cold-start reconcile time with 500 rules and 3 sets",
+      "expect": "p95 under 50 ms on CI reference machine; otherwise cache matcher snapshot in storage.session.",
+      "refs": [
+        "E02",
+        "E04"
+      ],
+      "priority": "P1",
+      "slice": "S0",
+      "runner": "playwright",
+      "status": "passed"
+    },
+    {
+      "id": "U-URL-01",
+      "layer": "unit",
+      "area": "url",
+      "title": "normalize strips www., lowercases, drops trailing dot, port, userinfo, fragment",
+      "expect": "Table of 25 inputs maps to canonical host and pattern.",
+      "refs": [
+        "E11"
+      ],
+      "priority": "P0",
+      "slice": "S1",
+      "runner": "vitest",
+      "status": "passed"
+    },
+    {
+      "id": "U-URL-02",
+      "layer": "unit",
+      "area": "url",
+      "title": "IDN input converts to punycode and displays Unicode form",
+      "expect": "bücher.de becomes xn--bcher-kva.de; request URL with punycode host matches the rule.",
+      "refs": [
+        "E11"
+      ],
+      "priority": "P0",
+      "slice": "S1",
+      "runner": "vitest",
+      "status": "passed"
+    },
+    {
+      "id": "U-URL-03",
+      "layer": "unit",
+      "area": "url",
+      "title": "IPv4, IPv6 and localhost rules are exact_host only",
+      "expect": "includeSubdomains forced false; 127.0.0.1 does not match 127.0.0.10; 1.2.3.4.evil.com is not treated as an IP.",
+      "refs": [
+        "E11",
+        "E12"
+      ],
+      "priority": "P0",
+      "slice": "S1",
+      "runner": "vitest",
+      "status": "passed"
+    },
+    {
+      "id": "U-URL-04",
+      "layer": "unit",
+      "area": "url",
+      "title": "Non-http(s) schemes never match any rule",
+      "expect": "chrome://, chrome-extension://, about:, file:, view-source:, devtools://, data:, blob: all evaluate to allow.",
+      "refs": [
+        "E12"
+      ],
+      "priority": "P0",
+      "slice": "S1",
+      "runner": "vitest",
+      "status": "passed"
+    },
+    {
+      "id": "U-URL-05",
+      "layer": "unit",
+      "area": "url",
+      "title": "Protected hosts cannot be added, directly or via an ancestor or wildcard",
+      "expect": "locked.innocloud.net, innocloud.net, *.innocloud.net, chromewebstore.google.com, chrome.google.com/webstore return typed PROTECTED_HOST errors.",
+      "refs": [
+        "E12"
+      ],
+      "priority": "P0",
+      "slice": "S1",
+      "runner": "vitest",
+      "status": "passed"
+    },
+    {
+      "id": "U-URL-06",
+      "layer": "unit",
+      "area": "url",
+      "title": "Public-suffix guard",
+      "expect": "com, co.uk, *.com, * rejected; example.co.uk accepted.",
+      "refs": [
+        "E11",
+        "E12"
+      ],
+      "priority": "P0",
+      "slice": "S1",
+      "runner": "vitest",
+      "status": "passed"
+    },
+    {
+      "id": "U-URL-07",
+      "layer": "unit",
+      "area": "url",
+      "title": "Wildcard grammar",
+      "expect": "*.example.com (subdomains only, not apex) and amazon.* accepted; *, *.*, *.com, mid-label globs and regex metacharacters rejected with reasons.",
+      "refs": [
+        "E11"
+      ],
+      "priority": "P0",
+      "slice": "S1",
+      "runner": "vitest",
+      "status": "passed"
+    },
+    {
+      "id": "U-URL-08",
+      "layer": "unit",
+      "area": "url",
+      "title": "path_prefix boundary",
+      "expect": "youtube.com/shorts matches /shorts, /shorts/abc, /shorts?x=1; not /shortsfoo, not /watch?v=shorts; path match is case-insensitive.",
+      "refs": [
+        "E09",
+        "E11"
+      ],
+      "priority": "P0",
+      "slice": "S1",
+      "runner": "vitest",
+      "status": "passed"
+    },
+    {
+      "id": "U-URL-09",
+      "layer": "unit",
+      "area": "url",
+      "title": "Subdomain semantics",
+      "expect": "reddit.com matches old.reddit.com; not notreddit.com or reddit.com.evil.com. exact_host www.reddit.com matches neither reddit.com nor old.reddit.com.",
+      "refs": [
+        "E11"
+      ],
+      "priority": "P0",
+      "slice": "S1",
+      "runner": "vitest",
+      "status": "passed"
+    },
+    {
+      "id": "U-URL-10",
+      "layer": "unit",
+      "area": "url",
+      "title": "evaluateUrl returns every matching active rule and a deterministic most-specific scope",
+      "expect": "Overlapping youtube.com and youtube.com/shorts: scope is the longer pattern; ties break by rule id.",
+      "refs": [
+        "E07",
+        "E11"
+      ],
+      "priority": "P0",
+      "slice": "S1",
+      "runner": "vitest",
+      "status": "passed"
+    },
+    {
+      "id": "U-URL-11",
+      "layer": "unit",
+      "area": "url",
+      "title": "Property test: domain match equals (host == d or host endsWith \".\"+d) for 10k random hosts",
+      "expect": "No counterexample (fast-check, fixed seed plus 3 random seeds).",
+      "refs": [
+        "E11"
+      ],
+      "priority": "P1",
+      "slice": "S1",
+      "runner": "vitest",
+      "status": "passed"
+    },
+    {
+      "id": "U-URL-12",
+      "layer": "unit",
+      "area": "url",
+      "title": "explainPattern preview strings",
+      "expect": "Returns matches, non-matches and normalization hints (\"www. removed\") for 12 patterns.",
+      "refs": [
+        "E11"
+      ],
+      "priority": "P1",
+      "slice": "S1",
+      "runner": "vitest",
+      "status": "passed"
+    },
+    {
+      "id": "U-SCH-01",
+      "layer": "unit",
+      "area": "schedule",
+      "title": "Simple window Mon-Fri 09:00-17:00",
+      "expect": "Start inclusive, end exclusive; Sat/Sun inactive.",
+      "refs": [
+        "E04"
+      ],
+      "priority": "P0",
+      "slice": "S2",
+      "runner": "vitest",
+      "status": "passed"
+    },
+    {
+      "id": "U-SCH-02",
+      "layer": "unit",
+      "area": "schedule",
+      "title": "Overnight window 22:00-06:00 attributes to the start day",
+      "expect": "Fri 23:00 active; Sat 05:59 active; Sat 06:00 inactive; Sat 23:00 active only if Sat is listed.",
+      "refs": [
+        "E04",
+        "E15"
+      ],
+      "priority": "P0",
+      "slice": "S2",
+      "runner": "vitest",
+      "status": "passed"
+    },
+    {
+      "id": "U-SCH-03",
+      "layer": "unit",
+      "area": "schedule",
+      "title": "Edge minutes",
+      "expect": "endMinute 1440, startMinute 0, 24h window, empty days array, zero-length window.",
+      "refs": [
+        "E04"
+      ],
+      "priority": "P1",
+      "slice": "S2",
+      "runner": "vitest",
+      "status": "passed"
+    },
+    {
+      "id": "U-SCH-04",
+      "layer": "unit",
+      "area": "schedule",
+      "title": "DST spring-forward (America/New_York 2026-03-08) with injected LocalClock",
+      "expect": "Skipped 02:00-03:00 hour yields exactly one transition; no double toggle.",
+      "refs": [
+        "E15"
+      ],
+      "priority": "P0",
+      "slice": "S2",
+      "runner": "vitest",
+      "status": "passed"
+    },
+    {
+      "id": "U-SCH-05",
+      "layer": "unit",
+      "area": "schedule",
+      "title": "DST fall-back (2026-11-01) repeated hour",
+      "expect": "nextTransition is monotonic and never repeats an instant.",
+      "refs": [
+        "E15"
+      ],
+      "priority": "P0",
+      "slice": "S2",
+      "runner": "vitest",
+      "status": "passed"
+    },
+    {
+      "id": "U-SCH-06",
+      "layer": "unit",
+      "area": "schedule",
+      "title": "nextTransition across sets",
+      "expect": "Nearest boundary within 8 days; null when none; crosses month and year boundaries.",
+      "refs": [
+        "E04"
+      ],
+      "priority": "P0",
+      "slice": "S2",
+      "runner": "vitest",
+      "status": "passed"
+    },
+    {
+      "id": "U-SCH-07",
+      "layer": "unit",
+      "area": "schedule",
+      "title": "Odd offsets",
+      "expect": "Asia/Kolkata (+5:30), Pacific/Chatham (+12:45), Australia/Lord_Howe (30-min DST).",
+      "refs": [
+        "E15"
+      ],
+      "priority": "P1",
+      "slice": "S2",
+      "runner": "vitest",
+      "status": "passed"
+    },
+    {
+      "id": "U-SCH-08",
+      "layer": "unit",
+      "area": "schedule",
+      "title": "Overlapping windows merge; focus_session ends exactly at sessionEndsAt; mode always",
+      "expect": "Union semantics; boundary exclusive.",
+      "refs": [
+        "E04"
+      ],
+      "priority": "P1",
+      "slice": "S2",
+      "runner": "vitest",
+      "status": "passed"
+    },
+    {
+      "id": "U-ALW-01",
+      "layer": "unit",
+      "area": "allowance",
+      "title": "Depletion accrual and exhaustion boundary",
+      "expect": "Slices sum; remaining never negative; exhausted at exact allowance second.",
+      "refs": [
+        "E03"
+      ],
+      "priority": "P0",
+      "slice": "S2",
+      "runner": "vitest",
+      "status": "passed"
+    },
+    {
+      "id": "U-ALW-02",
+      "layer": "unit",
+      "area": "allowance",
+      "title": "maxSliceSec cap (120 s) after missed events",
+      "expect": "A 2 h gap adds 120 s, not 7200 s.",
+      "refs": [
+        "E03"
+      ],
+      "priority": "P0",
+      "slice": "S2",
+      "runner": "vitest",
+      "status": "passed"
+    },
+    {
+      "id": "U-ALW-03",
+      "layer": "unit",
+      "area": "allowance",
+      "title": "Idle or locked flushes the slice; audible background tab still counts",
+      "expect": "State table of 8 event sequences.",
+      "refs": [
+        "E03"
+      ],
+      "priority": "P1",
+      "slice": "S2",
+      "runner": "vitest",
+      "status": "passed"
+    },
+    {
+      "id": "U-ALW-04",
+      "layer": "unit",
+      "area": "allowance",
+      "title": "Midnight rollover splits a running slice across two dateKeys",
+      "expect": "Seconds before and after midnight credited to the right day.",
+      "refs": [
+        "E03",
+        "E15"
+      ],
+      "priority": "P0",
+      "slice": "S2",
+      "runner": "vitest",
+      "status": "passed"
+    },
+    {
+      "id": "U-ALW-05",
+      "layer": "unit",
+      "area": "allowance",
+      "title": "23h and 25h DST days; system clock moved backwards",
+      "expect": "Day keys correct; negative deltas ignored and tamper flag set.",
+      "refs": [
+        "E15"
+      ],
+      "priority": "P0",
+      "slice": "S2",
+      "runner": "vitest",
+      "status": "passed"
+    },
+    {
+      "id": "U-ALW-06",
+      "layer": "unit",
+      "area": "allowance",
+      "title": "Sets aggregate their own domains only; exhausted set re-arms next day",
+      "expect": "Two sets with overlapping domains stay independent.",
+      "refs": [
+        "E03"
+      ],
+      "priority": "P1",
+      "slice": "S2",
+      "runner": "vitest",
+      "status": "passed"
+    },
+    {
+      "id": "U-OVR-01",
+      "layer": "unit",
+      "area": "override",
+      "title": "Gate/override state machine transitions",
+      "expect": "Table-driven: every legal transition passes, every illegal one throws typed error.",
+      "refs": [
+        "E01",
+        "E02"
+      ],
+      "priority": "P0",
+      "slice": "S2",
+      "runner": "vitest",
+      "status": "passed"
+    },
+    {
+      "id": "U-OVR-02",
+      "layer": "unit",
+      "area": "override",
+      "title": "Cooling-off enforced from persisted startedAt, not client claims",
+      "expect": "Request at endsAt-1ms rejected; at endsAt accepted; clock moved backwards restarts cooling-off.",
+      "refs": [
+        "E01",
+        "E15"
+      ],
+      "priority": "P0",
+      "slice": "S2",
+      "runner": "vitest",
+      "status": "passed"
+    },
+    {
+      "id": "U-OVR-03",
+      "layer": "unit",
+      "area": "override",
+      "title": "Reason validation",
+      "expect": "Trimmed length >= minReasonLength, >= 3 words, >= 6 unique chars; CJK, emoji and RTL accepted; \"aaaaaaaaaaaa\" and whitespace padding rejected.",
+      "refs": [
+        "E20"
+      ],
+      "priority": "P0",
+      "slice": "S2",
+      "runner": "vitest",
+      "status": "passed"
+    },
+    {
+      "id": "U-OVR-04",
+      "layer": "unit",
+      "area": "override",
+      "title": "Duration and category validation",
+      "expect": "Duration in {5,15,30} and <= set.maxOverrideDurationMin; category in enum.",
+      "refs": [
+        "E02"
+      ],
+      "priority": "P0",
+      "slice": "S2",
+      "runner": "vitest",
+      "status": "passed"
+    },
+    {
+      "id": "U-OVR-05",
+      "layer": "unit",
+      "area": "override",
+      "title": "Expiry and prune",
+      "expect": "expiresAt boundary exclusive; prune is idempotent; one active override per scope (re-request returns existing).",
+      "refs": [
+        "E02"
+      ],
+      "priority": "P0",
+      "slice": "S2",
+      "runner": "vitest",
+      "status": "passed"
+    },
+    {
+      "id": "U-OVR-06",
+      "layer": "unit",
+      "area": "override",
+      "title": "Overlapping rules",
+      "expect": "Override scope is the most specific matching pattern; friction (cooling-off, reason) is the strictest among matching sets.",
+      "refs": [
+        "E07"
+      ],
+      "priority": "P0",
+      "slice": "S2",
+      "runner": "vitest",
+      "status": "passed"
+    },
+    {
+      "id": "U-OVR-07",
+      "layer": "unit",
+      "area": "override",
+      "title": "Weakening-edit classifier",
+      "expect": "Remove rule, disable set, widen schedule, raise allowance, lower coolingOff are friction-gated; the inverse edits apply instantly.",
+      "refs": [
+        "E14"
+      ],
+      "priority": "P0",
+      "slice": "S2",
+      "runner": "vitest",
+      "status": "passed"
+    },
+    {
+      "id": "U-STA-01",
+      "layer": "unit",
+      "area": "stats",
+      "title": "recordBlockAttempt",
+      "expect": "hourlyBlocks[h]++, domainBlocks++, dedupe per (tabId, scope) within 60 s so gate reloads do not inflate counts.",
+      "refs": [
+        "E20"
+      ],
+      "priority": "P0",
+      "slice": "S2",
+      "runner": "vitest",
+      "status": "passed"
+    },
+    {
+      "id": "U-STA-02",
+      "layer": "unit",
+      "area": "stats",
+      "title": "recordOverride",
+      "expect": "overrideCount, overrideMinutesGranted and category counts update atomically.",
+      "refs": [
+        "E02"
+      ],
+      "priority": "P0",
+      "slice": "S2",
+      "runner": "vitest",
+      "status": "passed"
+    },
+    {
+      "id": "U-STA-03",
+      "layer": "unit",
+      "area": "stats",
+      "title": "Rollups 7d/30d and heatmap",
+      "expect": "Empty days zero-filled; 7x24 matrix by local weekday and hour; totals equal sum of days.",
+      "refs": [
+        "E15"
+      ],
+      "priority": "P0",
+      "slice": "S2",
+      "runner": "vitest",
+      "status": "passed"
+    },
+    {
+      "id": "U-STA-04",
+      "layer": "unit",
+      "area": "stats",
+      "title": "estimatedSecondsSaved",
+      "expect": "(attempts - overrides) * distractionCostSec, clamped at 0, labelled estimate.",
+      "refs": [
+        "E21"
+      ],
+      "priority": "P1",
+      "slice": "S2",
+      "runner": "vitest",
+      "status": "passed"
+    },
+    {
+      "id": "U-STA-05",
+      "layer": "unit",
+      "area": "stats",
+      "title": "Streak",
+      "expect": "Days with enforcement and zero overrides; handles gaps, DST and an in-progress today.",
+      "refs": [
+        "E15"
+      ],
+      "priority": "P1",
+      "slice": "S2",
+      "runner": "vitest",
+      "status": "passed"
+    },
+    {
+      "id": "U-STA-06",
+      "layer": "unit",
+      "area": "stats",
+      "title": "Retention",
+      "expect": "Stats pruned beyond 400 days; override log capped at 5,000 entries, oldest dropped.",
+      "refs": [
+        "E16"
+      ],
+      "priority": "P1",
+      "slice": "S2",
+      "runner": "vitest",
+      "status": "passed"
+    },
+    {
+      "id": "U-STA-07",
+      "layer": "unit",
+      "area": "stats",
+      "title": "External summary projection",
+      "expect": "Contains no URL or domain strings unless shareTopDomains is true.",
+      "refs": [
+        "E17",
+        "E21"
+      ],
+      "priority": "P0",
+      "slice": "S2",
+      "runner": "vitest",
+      "status": "passed"
+    },
+    {
+      "id": "U-DNR-01",
+      "layer": "unit",
+      "area": "dnr",
+      "title": "Only active sets compile to redirect rules",
+      "expect": "Inactive or disabled sets produce zero rules.",
+      "refs": [
+        "E04",
+        "E06"
+      ],
+      "priority": "P0",
+      "slice": "S2",
+      "runner": "vitest",
+      "status": "passed"
+    },
+    {
+      "id": "U-DNR-02",
+      "layer": "unit",
+      "area": "dnr",
+      "title": "ID bands and determinism",
+      "expect": "Redirect IDs 10,000-10,999; allow IDs 20,000-20,499; no collisions; same input yields byte-identical output and hash.",
+      "refs": [
+        "E06",
+        "E07"
+      ],
+      "priority": "P0",
+      "slice": "S2",
+      "runner": "vitest",
+      "status": "passed"
+    },
+    {
+      "id": "U-DNR-03",
+      "layer": "unit",
+      "area": "dnr",
+      "title": "Regex packing within budget",
+      "expect": "Packing by literal-character budget (<= 80 host characters per rule, D14); each rule also <= 512 source characters; metacharacters escaped; punycode hosts handled; adapter auto-splits any rule that fails isRegexSupported.",
+      "refs": [
+        "E06"
+      ],
+      "priority": "P0",
+      "slice": "S2",
+      "runner": "vitest",
+      "status": "passed"
+    },
+    {
+      "id": "U-DNR-04",
+      "layer": "unit",
+      "area": "dnr",
+      "title": "Compiled rules agree with evaluateUrl",
+      "expect": "100k fuzzed URLs including userinfo forms (https://evil.com@reddit.com/): regex decision equals matcher decision (JS RegExp parity on the RE2-safe subset).",
+      "refs": [
+        "E06",
+        "E11"
+      ],
+      "priority": "P0",
+      "slice": "S2",
+      "runner": "vitest",
+      "status": "passed"
+    },
+    {
+      "id": "U-DNR-05",
+      "layer": "unit",
+      "area": "dnr",
+      "title": "Allow rule per override",
+      "expect": "priority 100, main_frame only, scoped to the override pattern; never allows another domain.",
+      "refs": [
+        "E07"
+      ],
+      "priority": "P0",
+      "slice": "S2",
+      "runner": "vitest",
+      "status": "passed"
+    },
+    {
+      "id": "U-DNR-06",
+      "layer": "unit",
+      "area": "dnr",
+      "title": "Priority constants",
+      "expect": "Allow 100, redirect 50; no rule at priority 10.",
+      "refs": [
+        "E07"
+      ],
+      "priority": "P0",
+      "slice": "S2",
+      "runner": "vitest",
+      "status": "passed"
+    },
+    {
+      "id": "U-DNR-07",
+      "layer": "unit",
+      "area": "dnr",
+      "title": "Quota guard",
+      "expect": "Never emits more than 1,000 regex rules or 4,500 redirect rules; warns at 800 regex rules; overflow returns a degrade plan.",
+      "refs": [
+        "E06"
+      ],
+      "priority": "P0",
+      "slice": "S2",
+      "runner": "vitest",
+      "status": "passed"
+    },
+    {
+      "id": "U-DNR-08",
+      "layer": "unit",
+      "area": "dnr",
+      "title": "diffRules",
+      "expect": "No-op input gives empty diff; single change gives one add and one remove.",
+      "refs": [
+        "E04"
+      ],
+      "priority": "P0",
+      "slice": "S2",
+      "runner": "vitest",
+      "status": "passed"
+    },
+    {
+      "id": "U-DNR-09",
+      "layer": "unit",
+      "area": "dnr",
+      "title": "Redirect template",
+      "expect": "Target is <gateBase>/blocked.html#\\0 with gateBase injected, never hardcoded; regex is the userinfo-aware prefix form (D15).",
+      "refs": [
+        "E08"
+      ],
+      "priority": "P0",
+      "slice": "S2",
+      "runner": "vitest",
+      "status": "passed"
+    },
+    {
+      "id": "U-DNR-10",
+      "layer": "unit",
+      "area": "dnr",
+      "title": "RE2 safety lint",
+      "expect": "Compiled regexes contain no lookaround or backreferences.",
+      "refs": [
+        "E06"
+      ],
+      "priority": "P0",
+      "slice": "S2",
+      "runner": "vitest",
+      "status": "passed"
+    },
+    {
+      "id": "U-ALM-01",
+      "layer": "unit",
+      "area": "alarms",
+      "title": "Alarm names",
+      "expect": "Every generated name <= 128 bytes (internal budget), ASCII id charset, no domain or reason text, id length 12.",
+      "refs": [
+        "E05"
+      ],
+      "priority": "P0",
+      "slice": "S2",
+      "runner": "vitest",
+      "status": "passed"
+    },
+    {
+      "id": "U-ALM-02",
+      "layer": "unit",
+      "area": "alarms",
+      "title": "planAlarms",
+      "expect": "Desired set derived from state: ovr:{id} per override, sched:next, sched:tick (1 min), stats:rollup (next local midnight), alw:{setId} while metering; diff yields create/clear lists.",
+      "refs": [
+        "E05",
+        "E04"
+      ],
+      "priority": "P0",
+      "slice": "S2",
+      "runner": "vitest",
+      "status": "passed"
+    },
+    {
+      "id": "U-ALM-03",
+      "layer": "unit",
+      "area": "alarms",
+      "title": "Timing clamps",
+      "expect": "when >= now + 1 s; periodic >= 0.5 min by policy.",
+      "refs": [
+        "E05"
+      ],
+      "priority": "P1",
+      "slice": "S2",
+      "runner": "vitest",
+      "status": "passed"
+    },
+    {
+      "id": "U-ALM-04",
+      "layer": "unit",
+      "area": "alarms",
+      "title": "Multibyte guard",
+      "expect": "A name of 400 four-byte characters is rejected by the helper before reaching Chrome.",
+      "refs": [
+        "E05"
+      ],
+      "priority": "P0",
+      "slice": "S2",
+      "runner": "vitest",
+      "status": "passed"
+    },
+    {
+      "id": "U-STO-01",
+      "layer": "unit",
+      "area": "storage",
+      "title": "Key registry is exhaustive",
+      "expect": "Typed registry; a grep test fails on any storage key literal outside it.",
+      "refs": [
+        "E16"
+      ],
+      "priority": "P0",
+      "slice": "S2",
+      "runner": "vitest",
+      "status": "passed"
+    },
+    {
+      "id": "U-STO-02",
+      "layer": "unit",
+      "area": "storage",
+      "title": "Sync chunking",
+      "expect": "Items <= 6,144 bytes JSON, total <= 90 KB, 1,500 compact rules round-trip, item count < 512.",
+      "refs": [
+        "E16"
+      ],
+      "priority": "P0",
+      "slice": "S2",
+      "runner": "vitest",
+      "status": "passed"
+    },
+    {
+      "id": "U-STO-03",
+      "layer": "unit",
+      "area": "storage",
+      "title": "Migration",
+      "expect": "v1 to v2 pure function; unknown future version puts the engine in safe read-only mode.",
+      "refs": [
+        "E16",
+        "E19"
+      ],
+      "priority": "P1",
+      "slice": "S2",
+      "runner": "vitest",
+      "status": "passed"
+    },
+    {
+      "id": "U-STO-04",
+      "layer": "unit",
+      "area": "storage",
+      "title": "Corrupt data",
+      "expect": "Zod safeParse failure yields defaults and a quarantine record; engine still starts.",
+      "refs": [
+        "E16"
+      ],
+      "priority": "P0",
+      "slice": "S2",
+      "runner": "vitest",
+      "status": "passed"
+    },
+    {
+      "id": "U-PRO-01",
+      "layer": "unit",
+      "area": "protocol",
+      "title": "External schemas",
+      "expect": "Accept valid PING/GET_ANALYTICS_SUMMARY/OPEN_EXTENSION_DASHBOARD/PROPOSE_PRESET; reject extra keys, wrong types, >4 KB, unknown type, missing protocol.",
+      "refs": [
+        "E17"
+      ],
+      "priority": "P0",
+      "slice": "S2",
+      "runner": "vitest",
+      "status": "passed"
+    },
+    {
+      "id": "U-PRO-02",
+      "layer": "unit",
+      "area": "protocol",
+      "title": "Internal command schemas and response envelope",
+      "expect": "All commands parse; errors use the enumerated code list.",
+      "refs": [
+        "E16"
+      ],
+      "priority": "P0",
+      "slice": "S2",
+      "runner": "vitest",
+      "status": "passed"
+    },
+    {
+      "id": "U-PRE-01",
+      "layer": "unit",
+      "area": "presets",
+      "title": "Bundled presets pass normalize and guards",
+      "expect": "Deep Work, Social Detox and News Fast patterns all valid; none protected.",
+      "refs": [
+        "E11",
+        "E12"
+      ],
+      "priority": "P1",
+      "slice": "S1",
+      "runner": "vitest",
+      "status": "passed"
+    },
+    {
+      "id": "U-TOK-01",
+      "layer": "unit",
+      "area": "tokens",
+      "title": "Contrast test reads tokens.css",
+      "expect": "AA 4.5:1 for every text token on canvas, surface, subtle and hover in both themes; 3:1 for control borders, focus ring and accent ring.",
+      "refs": [
+        "E22"
+      ],
+      "priority": "P0",
+      "slice": "S0",
+      "runner": "vitest",
+      "status": "passed"
+    },
+    {
+      "id": "I-SW-01",
+      "layer": "integration",
+      "area": "sw",
+      "title": "Cold-start reconcile after SW stop",
+      "expect": "CDP stops the worker; next event rebuilds DNR rules, alarms and matcher from storage; hash equals pre-stop hash.",
+      "refs": [
+        "E02",
+        "E04"
+      ],
+      "priority": "P0",
+      "slice": "S3",
+      "runner": "playwright",
+      "status": "not_started"
+    },
+    {
+      "id": "I-SW-02",
+      "layer": "integration",
+      "area": "sw",
+      "title": "Override expiry survives SW termination",
+      "expect": "Grant a short override, stop the SW, advance via test clock; allow rule removed and open tab swept.",
+      "refs": [
+        "E02"
+      ],
+      "priority": "P0",
+      "slice": "S3",
+      "runner": "playwright",
+      "status": "not_started"
+    },
+    {
+      "id": "I-SW-03",
+      "layer": "integration",
+      "area": "sw",
+      "title": "SW killed during cooling-off",
+      "expect": "Gate countdown continues from persisted endsAt; grant before endsAt rejected; after endsAt accepted.",
+      "refs": [
+        "E01"
+      ],
+      "priority": "P0",
+      "slice": "S3",
+      "runner": "playwright",
+      "status": "not_started"
+    },
+    {
+      "id": "I-SW-04",
+      "layer": "integration",
+      "area": "sw",
+      "title": "Browser restart",
+      "expect": "New context on the same profile: expired overrides pruned, live ones kept, alarms present, rules intact. Also run the use_dynamic_url restart and update check from S-03.",
+      "refs": [
+        "E04",
+        "E05"
+      ],
+      "priority": "P0",
+      "slice": "S3",
+      "runner": "playwright",
+      "status": "not_started"
+    },
+    {
+      "id": "I-SW-05",
+      "layer": "integration",
+      "area": "sw",
+      "title": "Listeners register synchronously at top level",
+      "expect": "Static check plus a cold-wake test where the first event is webNavigation and is handled.",
+      "refs": [
+        "E09"
+      ],
+      "priority": "P0",
+      "slice": "S3",
+      "runner": "playwright",
+      "status": "not_started"
+    },
+    {
+      "id": "I-SW-06",
+      "layer": "integration",
+      "area": "sw",
+      "title": "Command mutex",
+      "expect": "20 concurrent mutations serialise; no duplicate rule IDs; final state equals sequential application.",
+      "refs": [
+        "E16"
+      ],
+      "priority": "P0",
+      "slice": "S3",
+      "runner": "playwright",
+      "status": "not_started"
+    },
+    {
+      "id": "I-DNR-01",
+      "layer": "integration",
+      "area": "dnr",
+      "title": "End-to-end redirect",
+      "expect": "Main-frame navigation to a blocked fixture host lands on blocked.html#<original URL>.",
+      "refs": [
+        "E08"
+      ],
+      "priority": "P0",
+      "slice": "S3",
+      "runner": "playwright",
+      "status": "not_started"
+    },
+    {
+      "id": "I-DNR-02",
+      "layer": "integration",
+      "area": "dnr",
+      "title": "Allow beats redirect",
+      "expect": "Override passes the request; removal re-blocks it.",
+      "refs": [
+        "E07"
+      ],
+      "priority": "P0",
+      "slice": "S3",
+      "runner": "playwright",
+      "status": "not_started"
+    },
+    {
+      "id": "I-DNR-03",
+      "layer": "integration",
+      "area": "dnr",
+      "title": "isRegexSupported on every compiled regex of a 500-domain fixture",
+      "expect": "All supported; none near memory limit.",
+      "refs": [
+        "E06"
+      ],
+      "priority": "P0",
+      "slice": "S3",
+      "runner": "playwright",
+      "status": "not_started"
+    },
+    {
+      "id": "I-DNR-04",
+      "layer": "integration",
+      "area": "dnr",
+      "title": "Capacity",
+      "expect": "1,200 domains stay under 1,000 regex rules (about 400); a 6,000-domain nightly stress installs or degrades with a visible flag, never throws.",
+      "refs": [
+        "E06"
+      ],
+      "priority": "P1",
+      "slice": "S3",
+      "runner": "playwright",
+      "status": "not_started"
+    },
+    {
+      "id": "I-DNR-05",
+      "layer": "integration",
+      "area": "dnr",
+      "title": "Atomic failure",
+      "expect": "A poisoned rule makes updateDynamicRules throw; previous ruleset stays intact; degraded banner appears.",
+      "refs": [
+        "E06"
+      ],
+      "priority": "P0",
+      "slice": "S3",
+      "runner": "playwright",
+      "status": "not_started"
+    },
+    {
+      "id": "I-DNR-06",
+      "layer": "integration",
+      "area": "dnr",
+      "title": "Manifest WAR minimality",
+      "expect": "Only blocked.html is web accessible.",
+      "refs": [
+        "E08"
+      ],
+      "priority": "P0",
+      "slice": "S3",
+      "runner": "playwright",
+      "status": "not_started"
+    },
+    {
+      "id": "I-DNR-07",
+      "layer": "integration",
+      "area": "dnr",
+      "title": "Priority collision",
+      "expect": "Allow(100) vs two redirects(50) on one URL: request passes.",
+      "refs": [
+        "E07"
+      ],
+      "priority": "P0",
+      "slice": "S3",
+      "runner": "playwright",
+      "status": "not_started"
+    },
+    {
+      "id": "I-DNR-08",
+      "layer": "integration",
+      "area": "dnr",
+      "title": "Subresources untouched",
+      "expect": "XHR, images and iframes to a blocked host are not redirected (main_frame only).",
+      "refs": [
+        "E08"
+      ],
+      "priority": "P1",
+      "slice": "S3",
+      "runner": "playwright",
+      "status": "not_started"
+    },
+    {
+      "id": "I-NAV-01",
+      "layer": "integration",
+      "area": "navguard",
+      "title": "SPA pushState into a blocked path",
+      "expect": "Fixture SPA pushState to /shorts: tab lands on gate within 500 ms.",
+      "refs": [
+        "E09"
+      ],
+      "priority": "P0",
+      "slice": "S3",
+      "runner": "playwright",
+      "status": "not_started"
+    },
+    {
+      "id": "I-NAV-02",
+      "layer": "integration",
+      "area": "navguard",
+      "title": "bfcache restore of a blocked page",
+      "expect": "Back navigation to a now-blocked page is redirected via onCommitted.",
+      "refs": [
+        "E09",
+        "E20"
+      ],
+      "priority": "P0",
+      "slice": "S3",
+      "runner": "playwright",
+      "status": "not_started"
+    },
+    {
+      "id": "I-NAV-03",
+      "layer": "integration",
+      "area": "navguard",
+      "title": "Navigation served entirely by a page service worker",
+      "expect": "Fixture PWA responds from SW cache; Layer 2 still redirects.",
+      "refs": [
+        "E09"
+      ],
+      "priority": "P0",
+      "slice": "S3",
+      "runner": "playwright",
+      "status": "not_started"
+    },
+    {
+      "id": "I-NAV-04",
+      "layer": "integration",
+      "area": "navguard",
+      "title": "Sweep on schedule start",
+      "expect": "Five tabs across two windows plus an allowed incognito tab: matching tabs redirected, others and chrome:// untouched.",
+      "refs": [
+        "E10",
+        "E13"
+      ],
+      "priority": "P0",
+      "slice": "S3",
+      "runner": "playwright",
+      "status": "not_started"
+    },
+    {
+      "id": "I-NAV-05",
+      "layer": "integration",
+      "area": "navguard",
+      "title": "Sweep on override expiry",
+      "expect": "Tab left open on the overridden site is redirected at expiry.",
+      "refs": [
+        "E10",
+        "E02"
+      ],
+      "priority": "P0",
+      "slice": "S3",
+      "runner": "playwright",
+      "status": "not_started"
+    },
+    {
+      "id": "I-NAV-06",
+      "layer": "integration",
+      "area": "navguard",
+      "title": "beforeunload page cancels the redirect",
+      "expect": "Next sched:tick retries; page does not stay unblocked beyond one tick.",
+      "refs": [
+        "E10"
+      ],
+      "priority": "P1",
+      "slice": "S3",
+      "runner": "playwright",
+      "status": "not_started"
+    },
+    {
+      "id": "I-NAV-07",
+      "layer": "integration",
+      "area": "navguard",
+      "title": "Return to Focus and Back",
+      "expect": "No redirect loop; Back from the new-tab page returns to the gate, not to a spinner.",
+      "refs": [
+        "E20"
+      ],
+      "priority": "P0",
+      "slice": "S5",
+      "runner": "playwright",
+      "status": "not_started"
+    },
+    {
+      "id": "I-NAV-08",
+      "layer": "integration",
+      "area": "navguard",
+      "title": "Gate URL never matches any rule",
+      "expect": "blocked.html and the extension origin are excluded from the matcher and sweeps.",
+      "refs": [
+        "E12",
+        "E20"
+      ],
+      "priority": "P0",
+      "slice": "S3",
+      "runner": "playwright",
+      "status": "not_started"
+    },
+    {
+      "id": "I-MET-01",
+      "layer": "integration",
+      "area": "meter",
+      "title": "Allowance across tab switch, idle and lock",
+      "expect": "CDP idle emulation; exhaustion redirects within one tick.",
+      "refs": [
+        "E03"
+      ],
+      "priority": "P0",
+      "slice": "S3",
+      "runner": "playwright",
+      "status": "not_started"
+    },
+    {
+      "id": "I-MET-02",
+      "layer": "integration",
+      "area": "meter",
+      "title": "SW killed mid-slice",
+      "expect": "No inflation above 120 s and no loss above 60 s.",
+      "refs": [
+        "E03"
+      ],
+      "priority": "P0",
+      "slice": "S3",
+      "runner": "playwright",
+      "status": "not_started"
+    },
+    {
+      "id": "I-MET-03",
+      "layer": "integration",
+      "area": "meter",
+      "title": "Midnight rollover under a mocked timezone",
+      "expect": "Allowance resets; yesterday finalised; blocked sites reopen.",
+      "refs": [
+        "E03",
+        "E15"
+      ],
+      "priority": "P1",
+      "slice": "S3",
+      "runner": "playwright",
+      "status": "not_started"
+    },
+    {
+      "id": "I-ALM-01",
+      "layer": "integration",
+      "area": "alarms",
+      "title": "Runtime alarm names",
+      "expect": "chrome.alarms.getAll() names all < 1,024 bytes and match the plan.",
+      "refs": [
+        "E05"
+      ],
+      "priority": "P0",
+      "slice": "S3",
+      "runner": "playwright",
+      "status": "not_started"
+    },
+    {
+      "id": "I-ALM-02",
+      "layer": "integration",
+      "area": "alarms",
+      "title": "Alarms cleared externally",
+      "expect": "After clearAll, the next wake recreates them.",
+      "refs": [
+        "E05"
+      ],
+      "priority": "P0",
+      "slice": "S3",
+      "runner": "playwright",
+      "status": "not_started"
+    },
+    {
+      "id": "I-ALM-03",
+      "layer": "integration",
+      "area": "alarms",
+      "title": "Over-long name throws and is contained",
+      "expect": "The adapter awaits and catches the rejected promise (Error class, not TypeError, per S-06); SW stays up.",
+      "refs": [
+        "E05"
+      ],
+      "priority": "P0",
+      "slice": "S3",
+      "runner": "playwright",
+      "status": "not_started"
+    },
+    {
+      "id": "I-ALM-04",
+      "layer": "integration",
+      "area": "alarms",
+      "title": "persistAcrossSessions",
+      "expect": "Alarms survive a browser restart (Chrome 150+).",
+      "refs": [
+        "E05"
+      ],
+      "priority": "P1",
+      "slice": "S3",
+      "runner": "playwright",
+      "status": "not_started"
+    },
+    {
+      "id": "I-INC-01",
+      "layer": "integration",
+      "area": "incognito",
+      "title": "Incognito access not granted",
+      "expect": "Options banner and hub PING report incognitoAllowed:false with the deep-link action.",
+      "refs": [
+        "E13"
+      ],
+      "priority": "P0",
+      "slice": "S6",
+      "runner": "playwright",
+      "status": "not_started"
+    },
+    {
+      "id": "I-INC-02",
+      "layer": "integration",
+      "area": "incognito",
+      "title": "Incognito allowed (spanning)",
+      "expect": "Rules apply; OverrideLog stores no URL; stats count.",
+      "refs": [
+        "E13",
+        "E21"
+      ],
+      "priority": "P0",
+      "slice": "S3",
+      "runner": "playwright",
+      "status": "not_started"
+    },
+    {
+      "id": "I-EXT-01",
+      "layer": "integration",
+      "area": "bridge",
+      "title": "Origin check",
+      "expect": "Message from the hub origin accepted; from any other origin rejected before parsing.",
+      "refs": [
+        "E17"
+      ],
+      "priority": "P0",
+      "slice": "S7",
+      "runner": "playwright",
+      "status": "not_started"
+    },
+    {
+      "id": "I-EXT-02",
+      "layer": "integration",
+      "area": "bridge",
+      "title": "Zod rejection and rate limit",
+      "expect": "Malformed payload returns a typed error with no stack; 21st message per minute rejected.",
+      "refs": [
+        "E17"
+      ],
+      "priority": "P0",
+      "slice": "S7",
+      "runner": "playwright",
+      "status": "not_started"
+    },
+    {
+      "id": "I-EXT-03",
+      "layer": "integration",
+      "area": "bridge",
+      "title": "Production manifest",
+      "expect": "externally_connectable.matches is exactly https://locked.innocloud.net/*; no localhost.",
+      "refs": [
+        "E17"
+      ],
+      "priority": "P0",
+      "slice": "S7",
+      "runner": "script",
+      "status": "not_started"
+    },
+    {
+      "id": "I-EXT-04",
+      "layer": "integration",
+      "area": "bridge",
+      "title": "PROPOSE_PRESET",
+      "expect": "Opens an in-extension confirmation; no rule exists until the user clicks Confirm.",
+      "refs": [
+        "E17"
+      ],
+      "priority": "P0",
+      "slice": "S7",
+      "runner": "playwright",
+      "status": "not_started"
+    },
+    {
+      "id": "I-EXT-05",
+      "layer": "integration",
+      "area": "bridge",
+      "title": "Analytics summary privacy",
+      "expect": "JSON scanned: no hostnames or URLs by default.",
+      "refs": [
+        "E17",
+        "E21"
+      ],
+      "priority": "P0",
+      "slice": "S7",
+      "runner": "playwright",
+      "status": "not_started"
+    },
+    {
+      "id": "I-MAN-01",
+      "layer": "integration",
+      "area": "manifest",
+      "title": "Manifest snapshot",
+      "expect": "Permissions exactly declarativeNetRequestWithHostAccess, storage, alarms, webNavigation, idle; host <all_urls>; incognito spanning; minimum_chrome_version 128; no key in prod; extension_pages CSP has connect-src none.",
+      "refs": [
+        "E19",
+        "E21"
+      ],
+      "priority": "P0",
+      "slice": "S3",
+      "runner": "script",
+      "status": "not_started"
+    },
+    {
+      "id": "I-STO-01",
+      "layer": "integration",
+      "area": "storage",
+      "title": "Sync near quota",
+      "expect": "Mirror pauses, local keeps working, warning shown; write rate stays under 60 per minute.",
+      "refs": [
+        "E16"
+      ],
+      "priority": "P1",
+      "slice": "S6",
+      "runner": "playwright",
+      "status": "not_started"
+    },
+    {
+      "id": "I-STO-02",
+      "layer": "integration",
+      "area": "storage",
+      "title": "Single writer",
+      "expect": "Lint plus runtime check: only the SW context calls storage.set/remove.",
+      "refs": [
+        "E16"
+      ],
+      "priority": "P0",
+      "slice": "S3",
+      "runner": "script",
+      "status": "not_started"
+    },
+    {
+      "id": "I-STO-03",
+      "layer": "integration",
+      "area": "storage",
+      "title": "Weakening edit friction end to end",
+      "expect": "Disabling a set from options requires the cooling-off gate and logs a journal entry.",
+      "refs": [
+        "E14"
+      ],
+      "priority": "P0",
+      "slice": "S6",
+      "runner": "playwright",
+      "status": "not_started"
+    },
+    {
+      "id": "I-UPD-01",
+      "layer": "integration",
+      "area": "update",
+      "title": "Extension update keeps state",
+      "expect": "Load v1 with data, install v1.1 with a migration; rules, overrides and alarms intact.",
+      "refs": [
+        "E19"
+      ],
+      "priority": "P1",
+      "slice": "S8",
+      "runner": "playwright",
+      "status": "not_started"
+    },
+    {
+      "id": "I-PRV-01",
+      "layer": "integration",
+      "area": "privacy",
+      "title": "Zero external requests from extension pages",
+      "expect": "Playwright request log over all surfaces is empty of non-extension origins.",
+      "refs": [
+        "E21"
+      ],
+      "priority": "P0",
+      "slice": "S8",
+      "runner": "playwright",
+      "status": "not_started"
+    },
+    {
+      "id": "C-CFG-01",
+      "layer": "cloudflare",
+      "area": "config",
+      "title": "wrangler.jsonc validity",
+      "expect": "wrangler deploy --dry-run passes; no main; workers_dev false; custom_domain route; compatibility_date not in the future.",
+      "refs": [
+        "E18"
+      ],
+      "priority": "P0",
+      "slice": "S7",
+      "runner": "script",
+      "status": "not_started"
+    },
+    {
+      "id": "C-CFG-02",
+      "layer": "cloudflare",
+      "area": "config",
+      "title": ".assetsignore hygiene",
+      "expect": "dist has no .map or .DS_Store; GET /_headers returns SPA HTML, not file contents.",
+      "refs": [
+        "E18"
+      ],
+      "priority": "P1",
+      "slice": "S7",
+      "runner": "curl",
+      "status": "not_started"
+    },
+    {
+      "id": "C-HDR-01",
+      "layer": "cloudflare",
+      "area": "headers",
+      "title": "Security headers on /",
+      "expect": "HSTS (max-age 31536000, includeSubDomains, no preload), nosniff, X-Frame-Options DENY, Referrer-Policy, Permissions-Policy, COOP, CSP exact string.",
+      "refs": [
+        "E18"
+      ],
+      "priority": "P0",
+      "slice": "S7",
+      "runner": "curl",
+      "status": "not_started"
+    },
+    {
+      "id": "C-HDR-02",
+      "layer": "cloudflare",
+      "area": "headers",
+      "title": "Same headers on SPA-fallback routes",
+      "expect": "/insights and /presets return identical security headers.",
+      "refs": [
+        "E18"
+      ],
+      "priority": "P0",
+      "slice": "S7",
+      "runner": "curl",
+      "status": "not_started"
+    },
+    {
+      "id": "C-HDR-03",
+      "layer": "cloudflare",
+      "area": "headers",
+      "title": "Cache policy",
+      "expect": "Hashed /assets/* is public, max-age=86400 and not immutable (D16); index.html is no-cache; a missing asset is documented to return 200 text/html.",
+      "refs": [
+        "E18"
+      ],
+      "priority": "P1",
+      "slice": "S7",
+      "runner": "curl",
+      "status": "not_started"
+    },
+    {
+      "id": "C-HDR-04",
+      "layer": "cloudflare",
+      "area": "headers",
+      "title": "Zero CSP violations",
+      "expect": "securitypolicyviolation listener over all routes in light and dark.",
+      "refs": [
+        "E18"
+      ],
+      "priority": "P0",
+      "slice": "S7",
+      "runner": "playwright",
+      "status": "not_started"
+    },
+    {
+      "id": "C-SPA-01",
+      "layer": "cloudflare",
+      "area": "spa",
+      "title": "Deep links",
+      "expect": "/insights and /presets return 200 index.html and survive refresh; unknown route shows client 404 with noindex.",
+      "refs": [
+        "E18"
+      ],
+      "priority": "P0",
+      "slice": "S7",
+      "runner": "playwright",
+      "status": "not_started"
+    },
+    {
+      "id": "C-SPA-02",
+      "layer": "cloudflare",
+      "area": "spa",
+      "title": "Asset integrity",
+      "expect": "Every asset referenced by dist/index.html exists in dist.",
+      "refs": [
+        "E18"
+      ],
+      "priority": "P1",
+      "slice": "S7",
+      "runner": "script",
+      "status": "not_started"
+    },
+    {
+      "id": "C-DNS-01",
+      "layer": "cloudflare",
+      "area": "dns",
+      "title": "Live domain",
+      "expect": "locked.innocloud.net resolves proxied, TLS valid, HTTP redirects to HTTPS, HSTS present; workers.dev hostname not serving.",
+      "refs": [
+        "E18"
+      ],
+      "priority": "P0",
+      "slice": "S7",
+      "runner": "curl",
+      "status": "not_started"
+    },
+    {
+      "id": "C-BRG-01",
+      "layer": "cloudflare",
+      "area": "bridge",
+      "title": "Hub detection states",
+      "expect": "Not installed, installed, outdated protocol, unsupported browser and incognito-not-allowed each render the right panel.",
+      "refs": [
+        "E17"
+      ],
+      "priority": "P0",
+      "slice": "S7",
+      "runner": "playwright",
+      "status": "not_started"
+    },
+    {
+      "id": "C-BRG-02",
+      "layer": "cloudflare",
+      "area": "bridge",
+      "title": "Hub network egress",
+      "expect": "Only same-origin static requests, including on /insights with live data.",
+      "refs": [
+        "E17",
+        "E21"
+      ],
+      "priority": "P0",
+      "slice": "S7",
+      "runner": "playwright",
+      "status": "not_started"
+    },
+    {
+      "id": "C-BRG-03",
+      "layer": "cloudflare",
+      "area": "bridge",
+      "title": "Extension ID config",
+      "expect": "Production build fails if VITE_EXTENSION_ID is missing.",
+      "refs": [
+        "E17"
+      ],
+      "priority": "P1",
+      "slice": "S7",
+      "runner": "script",
+      "status": "not_started"
+    },
+    {
+      "id": "C-CI-01",
+      "layer": "cloudflare",
+      "area": "ci",
+      "title": "Pipeline gates",
+      "expect": "Frozen lockfile, typecheck, unit, build, e2e; deploy only from main; token scope documented.",
+      "refs": [
+        "E18"
+      ],
+      "priority": "P0",
+      "slice": "S7",
+      "runner": "script",
+      "status": "not_started"
+    },
+    {
+      "id": "C-SEC-01",
+      "layer": "cloudflare",
+      "area": "ci",
+      "title": "Dependency and license audit",
+      "expect": "pnpm audit --prod has no high findings; Geist OFL licence file shipped.",
+      "refs": [
+        "E19"
+      ],
+      "priority": "P1",
+      "slice": "S8",
+      "runner": "script",
+      "status": "not_started"
+    },
+    {
+      "id": "V-TOK-01",
+      "layer": "ui",
+      "area": "tokens",
+      "title": "Token parity",
+      "expect": "tokens.css is a single source consumed by extension and web; diff of resolved values is empty.",
+      "refs": [
+        "E22"
+      ],
+      "priority": "P0",
+      "slice": "S0",
+      "runner": "script",
+      "status": "passed"
+    },
+    {
+      "id": "V-A11Y-01",
+      "layer": "ui",
+      "area": "a11y",
+      "title": "axe-core sweep",
+      "expect": "Zero serious or critical on popup (7 states), gate (cooling, ready, invalid, granted), options (4 routes) and hub (all routes), light and dark.",
+      "refs": [
+        "E22"
+      ],
+      "priority": "P0",
+      "slice": "S8",
+      "runner": "playwright",
+      "status": "not_started"
+    },
+    {
+      "id": "V-A11Y-02",
+      "layer": "ui",
+      "area": "a11y",
+      "title": "Keyboard and focus",
+      "expect": "Logical tab order; focus ring >= 3:1 and never clipped; radiogroups use arrow keys; no trap on the gate; targets >= 32 px (24 px WCAG 2.2 floor).",
+      "refs": [
+        "E22"
+      ],
+      "priority": "P0",
+      "slice": "S8",
+      "runner": "playwright",
+      "status": "not_started"
+    },
+    {
+      "id": "V-A11Y-03",
+      "layer": "ui",
+      "area": "a11y",
+      "title": "Announcements",
+      "expect": "Cooling-off exposes role=timer, announces start and completion only (at most 2 live announcements).",
+      "refs": [
+        "E22",
+        "E01"
+      ],
+      "priority": "P0",
+      "slice": "S5",
+      "runner": "playwright",
+      "status": "not_started"
+    },
+    {
+      "id": "V-MOT-01",
+      "layer": "ui",
+      "area": "motion",
+      "title": "prefers-reduced-motion parity",
+      "expect": "Zero infinite animations; no decorative style writes; progress ring still updates in 1 s steps.",
+      "refs": [
+        "E22"
+      ],
+      "priority": "P0",
+      "slice": "S8",
+      "runner": "playwright",
+      "status": "not_started"
+    },
+    {
+      "id": "V-MOT-02",
+      "layer": "ui",
+      "area": "motion",
+      "title": "Compositor-only animation",
+      "expect": "getAnimations() audit: only transform and opacity; stylelint rule blocks layout properties.",
+      "refs": [
+        "E22"
+      ],
+      "priority": "P0",
+      "slice": "S8",
+      "runner": "playwright",
+      "status": "not_started"
+    },
+    {
+      "id": "V-MOT-03",
+      "layer": "ui",
+      "area": "motion",
+      "title": "Easing and duration tokens only",
+      "expect": "Stylelint bans keyword easings and raw ms values outside tokens.",
+      "refs": [
+        "E22"
+      ],
+      "priority": "P1",
+      "slice": "S0",
+      "runner": "script",
+      "status": "passed"
+    },
+    {
+      "id": "V-TYP-01",
+      "layer": "ui",
+      "area": "type",
+      "title": "Fonts and numerals",
+      "expect": "Only self-hosted Geist and Geist Mono load; [data-metric] computes tabular-nums; no external font requests.",
+      "refs": [
+        "E21",
+        "E22"
+      ],
+      "priority": "P0",
+      "slice": "S8",
+      "runner": "playwright",
+      "status": "not_started"
+    },
+    {
+      "id": "V-PERF-01",
+      "layer": "ui",
+      "area": "perf",
+      "title": "Performance budgets",
+      "expect": "Popup JS <= 120 KB gzip and p95 time-to-interactive < 150 ms (spec aspiration 40 ms is reported, not gated); hub Lighthouse perf >= 95 and LCP < 2.0 s at 4x CPU.",
+      "refs": [
+        "E22"
+      ],
+      "priority": "P1",
+      "slice": "S8",
+      "runner": "playwright",
+      "status": "not_started"
+    },
+    {
+      "id": "V-LAY-01",
+      "layer": "ui",
+      "area": "layout",
+      "title": "Popup geometry",
+      "expect": "360 px wide, 276 px default height, no scrollbar in default state, max 560 px with internal scroll, usable at 200% zoom.",
+      "refs": [
+        "E22"
+      ],
+      "priority": "P0",
+      "slice": "S4",
+      "runner": "playwright",
+      "status": "not_started"
+    },
+    {
+      "id": "V-LAY-02",
+      "layer": "ui",
+      "area": "layout",
+      "title": "Responsive",
+      "expect": "Options at 1280, 960, 720; hub at 375, 768, 1280; no horizontal scroll.",
+      "refs": [
+        "E22"
+      ],
+      "priority": "P0",
+      "slice": "S8",
+      "runner": "playwright",
+      "status": "not_started"
+    },
+    {
+      "id": "V-VIS-01",
+      "layer": "ui",
+      "area": "visual",
+      "title": "Visual regression",
+      "expect": "Snapshots per surface state in light and dark with 0.1% tolerance.",
+      "refs": [
+        "E22"
+      ],
+      "priority": "P1",
+      "slice": "S8",
+      "runner": "playwright",
+      "status": "not_started"
+    },
+    {
+      "id": "V-ACC-01",
+      "layer": "ui",
+      "area": "design",
+      "title": "Accent budget",
+      "expect": "--accent-signal used only on lock pill dot, friction ring, cooling-off and lock status; share of any fold <= 15%.",
+      "refs": [
+        "E22"
+      ],
+      "priority": "P0",
+      "slice": "S8",
+      "runner": "script",
+      "status": "not_started"
+    },
+    {
+      "id": "V-COPY-01",
+      "layer": "ui",
+      "area": "design",
+      "title": "Copy lint",
+      "expect": "No hype words (sleek, seamless, supercharge, effortless) in UI strings; errors say what to do next.",
+      "refs": [
+        "E22"
+      ],
+      "priority": "P1",
+      "slice": "S8",
+      "runner": "script",
+      "status": "not_started"
+    },
+    {
+      "id": "V-CHT-01",
+      "layer": "ui",
+      "area": "charts",
+      "title": "Local SVG only",
+      "expect": "Chart components have no network calls and no chart library in the bundle; render <= 16 ms for 90 days of data.",
+      "refs": [
+        "E21"
+      ],
+      "priority": "P0",
+      "slice": "S6",
+      "runner": "playwright",
+      "status": "not_started"
+    },
+    {
+      "id": "V-CHT-02",
+      "layer": "ui",
+      "area": "charts",
+      "title": "Chart accessibility",
+      "expect": "Each chart has title, desc and a table alternative; heatmap supports arrow-key navigation; no information by colour alone.",
+      "refs": [
+        "E22"
+      ],
+      "priority": "P0",
+      "slice": "S6",
+      "runner": "playwright",
+      "status": "not_started"
+    },
+    {
+      "id": "V-FRM-01",
+      "layer": "ui",
+      "area": "forms",
+      "title": "Override form states",
+      "expect": "Idle, invalid-after-blur, submitting, granted and SW-unreachable states render the specified messages; submit disabled until valid.",
+      "refs": [
+        "E01",
+        "E20"
+      ],
+      "priority": "P0",
+      "slice": "S5",
+      "runner": "playwright",
+      "status": "not_started"
+    },
+    {
+      "id": "V-STA-01",
+      "layer": "ui",
+      "area": "states",
+      "title": "Empty and restricted states",
+      "expect": "First run, no data, restricted page, protected host, already blocked and active-override states for popup and options.",
+      "refs": [
+        "E12",
+        "E22"
+      ],
+      "priority": "P0",
+      "slice": "S4",
+      "runner": "playwright",
+      "status": "not_started"
+    },
+    {
+      "id": "V-ONB-01",
+      "layer": "ui",
+      "area": "states",
+      "title": "First-run onboarding",
+      "expect": "Explains permissions in plain language and offers Allow in Incognito step.",
+      "refs": [
+        "E13",
+        "E19"
+      ],
+      "priority": "P1",
+      "slice": "S6",
+      "runner": "playwright",
+      "status": "not_started"
+    }
+  ]
+}

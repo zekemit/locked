@@ -1,4 +1,5 @@
 import type { LockedFailure } from '../errors.ts';
+import type { ParsedPattern } from '../match/primitives.ts';
 import { parsePattern, type ParseOptions } from './parsePattern.ts';
 
 export interface PatternExplanation {
@@ -12,10 +13,8 @@ export interface PatternExplanation {
 /** Live preview for the "add rule" field: what a pattern will and will not match. */
 export type ExplainResult = ({ readonly ok: true } & PatternExplanation) | { readonly ok: false; readonly error: LockedFailure };
 
-export function explainPattern(input: string, opts: ParseOptions = {}): ExplainResult {
-  const r = parsePattern(input, opts);
-  if (!r.ok) return { ok: false, error: r.error };
-  const p = r.value;
+/** Representative URLs that a pattern matches and does not match. Used by previews and the weakening classifier. */
+export function sampleUrls(p: ParsedPattern): { matches: string[]; nonMatches: string[] } {
   const matches: string[] = [];
   const nonMatches: string[] = [];
   const h = p.host;
@@ -35,5 +34,13 @@ export function explainPattern(input: string, opts: ParseOptions = {}): ExplainR
     if (p.literalHost) nonMatches.push(h.startsWith('[') ? 'https://[::2]/' : `https://${h}0/`);
     if (p.path !== null) nonMatches.push(`https://${h}${p.path}x`, `https://${h}/`);
   }
+  return { matches, nonMatches };
+}
+
+export function explainPattern(input: string, opts: ParseOptions = {}): ExplainResult {
+  const r = parsePattern(input, opts);
+  if (!r.ok) return { ok: false, error: r.error };
+  const p = r.value;
+  const { matches, nonMatches } = sampleUrls(p);
   return { ok: true, canonical: p.pattern, display: p.display, matches, nonMatches, hints: p.hints };
 }
