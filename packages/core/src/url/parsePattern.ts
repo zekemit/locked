@@ -1,4 +1,4 @@
-import { fail, ok, type Result } from '../errors.ts';
+import { fail, ok, type PatternSuggestion, type Result } from '../errors.ts';
 import { hostMatches, type ParsedPattern } from '../match/primitives.ts';
 import { PROTECTED_TARGETS } from '../types.ts';
 import { tryUrl } from '../webUrl.ts';
@@ -17,15 +17,47 @@ const HOST_TEXT_FORBIDDEN = /[\\^$|()[\]{}+<>"'`*]/;
 const WILDCARD_REASON =
   'Wildcards are limited to a leading "*." (subdomains of one site) or a trailing ".*" (any ending, such as amazon.*).';
 
-function protectedConflict(p: ParsedPattern): string | null {
+interface ProtectedConflict {
+  readonly message: string;
+  readonly target: string;
+  readonly suggestions: PatternSuggestion[];
+}
+
+function protectedConflict(p: ParsedPattern): ProtectedConflict | null {
   for (const t of PROTECTED_TARGETS) {
     if (hostMatches(p, t.host) && pathsOverlap(p.path, t.path)) {
       const where = t.path === null ? t.host : `${t.host}${t.path}`;
-      return `${where} can never be blocked, so this pattern is not allowed. Use a more specific address instead.`;
+      // Offer the exact www. host of an ancestor pattern (google.com -> www.google.com) when it stays clear of every protected target.
+      const suggestions: PatternSuggestion[] = [];
+      if (p.includeSubdomains && !p.pattern.startsWith('*.') && !p.pattern.includes('*') && p.host !== t.host) {
+        const candidate = parsePatternUnguarded(`www.${p.host}${p.path ?? ''}`);
+        if (candidate && !PROTECTED_TARGETS.some((x) => hostMatches(candidate, x.host) && pathsOverlap(candidate.path, x.path))) suggestions.push({ pattern: candidate.pattern, exactHost: true });
+      } else if (p.pattern.startsWith('*.') && p.host !== t.host) {
+        const candidate = parsePatternUnguarded(`www.${p.host}`);
+        if (candidate && !PROTECTED_TARGETS.some((x) => hostMatches(candidate, x.host) && pathsOverlap(candidate.path, x.path))) suggestions.push({ pattern: candidate.pattern, exactHost: true });
+      }
+      return {
+        message: `${where} can never be blocked, so this pattern is not allowed.${suggestions.length > 0 ? ` Block ${suggestions.map((s) => s.pattern).join(' or ')} instead.` : ' Use a more specific address instead.'}`,
+        target: where,
+        suggestions,
+      };
     }
   }
   return null;
 }
+
+/** Host-only parse without the protected-host check, used to build suggestions. */
+function parsePatternUnguarded(text: string): ParsedPattern | null {
+  const u = tryUrl(`https://${text}`);
+  if (!u) return null;
+  const nh = normalizeHost(u.hostname);
+  if (!nh.ok) return null;
+  const path = u.pathname.toLowerCase().replace(/\/+$/, '') || null;
+  const host = nh.value.ascii;
+  return { matchType: path !== null ? 'path_prefix' : 'exact_host', pattern: `${host}${path ?? ''}`, host, path, includeSubdomains: false, display: `${toUnicodeHost(host)}${path ?? ''}`, literalHost: false, hints: [] };
+}
+
+const refused = (c: ProtectedConflict): Result<never> => fail('PROTECTED_HOST', c.message, { protectedTarget: c.target, suggestions: c.suggestions });
 
 function parseWildcard(raw: string): Result<ParsedPattern> {
   let text = raw.replace(/^https?:\/\//i, '').replace(/\/+$/, '');
@@ -65,7 +97,7 @@ export function parsePattern(input: string, opts: ParseOptions = {}): Result<Par
     const r = parseWildcard(original);
     if (!r.ok) return r;
     const conflict = protectedConflict(r.value);
-    return conflict ? fail('PROTECTED_HOST', conflict) : r;
+    return conflict ? refused(conflict) : r;
   }
 
   const hasScheme = /^https?:\/\//i.test(original);
@@ -125,5 +157,5 @@ export function parsePattern(input: string, opts: ParseOptions = {}): Result<Par
     hints,
   };
   const conflict = protectedConflict(parsed);
-  return conflict ? fail('PROTECTED_HOST', conflict) : ok(parsed);
+  return conflict ? refused(conflict) : ok(parsed);
 }

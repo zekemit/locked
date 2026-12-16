@@ -1,7 +1,7 @@
 {
   "schema": "locked.tests/1",
   "project": "Locked",
-  "stage": "2 (Slice 0 complete; S1 onward not started)",
+  "stage": "2 (Batch B complete: S0 to S3 passed; S4 onward not started)",
   "generated": "2026-12-16",
   "how_to_read": "Each test is a requirement. Stage 2 slices write the test red first, then the code. A slice is done when every test assigned to it passes and S0 spikes have recorded results in architecture.md section 12. Slice 0 results are recorded in the status field; Andrew locked this contract on 2026-12-16.",
   "runners": {
@@ -63,10 +63,10 @@
       "S8": 13
     },
     "by_status": {
-      "passed": 70,
+      "passed": 101,
       "info_recorded": 2,
       "pending_live_deploy": 1,
-      "not_started": 73
+      "not_started": 42
     }
   },
   "tests": [
@@ -1095,7 +1095,7 @@
       "priority": "P0",
       "slice": "S3",
       "runner": "playwright",
-      "status": "not_started"
+      "status": "passed"
     },
     {
       "id": "I-SW-02",
@@ -1109,7 +1109,7 @@
       "priority": "P0",
       "slice": "S3",
       "runner": "playwright",
-      "status": "not_started"
+      "status": "passed"
     },
     {
       "id": "I-SW-03",
@@ -1123,7 +1123,7 @@
       "priority": "P0",
       "slice": "S3",
       "runner": "playwright",
-      "status": "not_started"
+      "status": "passed"
     },
     {
       "id": "I-SW-04",
@@ -1138,7 +1138,8 @@
       "priority": "P0",
       "slice": "S3",
       "runner": "playwright",
-      "status": "not_started"
+      "status": "passed",
+      "note": "Includes the S-03 use_dynamic_url restart, reload and version-update check (all pass). chrome.runtime.reload leaves a command-line-loaded unpacked extension DISABLED on Chrome 158; the harness re-enables it."
     },
     {
       "id": "I-SW-05",
@@ -1152,7 +1153,7 @@
       "priority": "P0",
       "slice": "S3",
       "runner": "playwright",
-      "status": "not_started"
+      "status": "passed"
     },
     {
       "id": "I-SW-06",
@@ -1166,7 +1167,7 @@
       "priority": "P0",
       "slice": "S3",
       "runner": "playwright",
-      "status": "not_started"
+      "status": "passed"
     },
     {
       "id": "I-DNR-01",
@@ -1180,7 +1181,7 @@
       "priority": "P0",
       "slice": "S3",
       "runner": "playwright",
-      "status": "not_started"
+      "status": "passed"
     },
     {
       "id": "I-DNR-02",
@@ -1194,7 +1195,7 @@
       "priority": "P0",
       "slice": "S3",
       "runner": "playwright",
-      "status": "not_started"
+      "status": "passed"
     },
     {
       "id": "I-DNR-03",
@@ -1208,7 +1209,7 @@
       "priority": "P0",
       "slice": "S3",
       "runner": "playwright",
-      "status": "not_started"
+      "status": "passed"
     },
     {
       "id": "I-DNR-04",
@@ -1222,7 +1223,7 @@
       "priority": "P1",
       "slice": "S3",
       "runner": "playwright",
-      "status": "not_started"
+      "status": "passed"
     },
     {
       "id": "I-DNR-05",
@@ -1236,7 +1237,7 @@
       "priority": "P0",
       "slice": "S3",
       "runner": "playwright",
-      "status": "not_started"
+      "status": "passed"
     },
     {
       "id": "I-DNR-06",
@@ -1250,7 +1251,7 @@
       "priority": "P0",
       "slice": "S3",
       "runner": "playwright",
-      "status": "not_started"
+      "status": "passed"
     },
     {
       "id": "I-DNR-07",
@@ -1264,7 +1265,7 @@
       "priority": "P0",
       "slice": "S3",
       "runner": "playwright",
-      "status": "not_started"
+      "status": "passed"
     },
     {
       "id": "I-DNR-08",
@@ -1278,7 +1279,7 @@
       "priority": "P1",
       "slice": "S3",
       "runner": "playwright",
-      "status": "not_started"
+      "status": "passed"
     },
     {
       "id": "I-NAV-01",
@@ -1292,7 +1293,7 @@
       "priority": "P0",
       "slice": "S3",
       "runner": "playwright",
-      "status": "not_started"
+      "status": "passed"
     },
     {
       "id": "I-NAV-02",
@@ -1307,7 +1308,7 @@
       "priority": "P0",
       "slice": "S3",
       "runner": "playwright",
-      "status": "not_started"
+      "status": "passed"
     },
     {
       "id": "I-NAV-03",
@@ -1321,7 +1322,7 @@
       "priority": "P0",
       "slice": "S3",
       "runner": "playwright",
-      "status": "not_started"
+      "status": "passed"
     },
     {
       "id": "I-NAV-04",
@@ -1336,7 +1337,8 @@
       "priority": "P0",
       "slice": "S3",
       "runner": "playwright",
-      "status": "not_started"
+      "status": "passed",
+      "note": "chrome:// tabs have url undefined for the worker without the tabs permission, so they cannot match; asserted from the Playwright side that they are untouched."
     },
     {
       "id": "I-NAV-05",
@@ -1351,7 +1353,7 @@
       "priority": "P0",
       "slice": "S3",
       "runner": "playwright",
-      "status": "not_started"
+      "status": "passed"
     },
     {
       "id": "I-NAV-06",
@@ -1365,7 +1367,7 @@
       "priority": "P1",
       "slice": "S3",
       "runner": "playwright",
-      "status": "not_started"
+      "status": "passed"
     },
     {
       "id": "I-NAV-07",
@@ -1394,7 +1396,7 @@
       "priority": "P0",
       "slice": "S3",
       "runner": "playwright",
-      "status": "not_started"
+      "status": "passed"
     },
     {
       "id": "I-MET-01",
@@ -1408,7 +1410,7 @@
       "priority": "P0",
       "slice": "S3",
       "runner": "playwright",
-      "status": "not_started"
+      "status": "passed"
     },
     {
       "id": "I-MET-02",
@@ -1422,7 +1424,8 @@
       "priority": "P0",
       "slice": "S3",
       "runner": "playwright",
-      "status": "not_started"
+      "status": "passed",
+      "note": "Cold-worker credit capped at 120 s (measured 118-122 s for a 10 minute gap); browser-restart recovery from meter checkpoint verified."
     },
     {
       "id": "I-MET-03",
@@ -1437,7 +1440,7 @@
       "priority": "P1",
       "slice": "S3",
       "runner": "playwright",
-      "status": "not_started"
+      "status": "passed"
     },
     {
       "id": "I-ALM-01",
@@ -1451,7 +1454,7 @@
       "priority": "P0",
       "slice": "S3",
       "runner": "playwright",
-      "status": "not_started"
+      "status": "passed"
     },
     {
       "id": "I-ALM-02",
@@ -1465,7 +1468,7 @@
       "priority": "P0",
       "slice": "S3",
       "runner": "playwright",
-      "status": "not_started"
+      "status": "passed"
     },
     {
       "id": "I-ALM-03",
@@ -1479,7 +1482,7 @@
       "priority": "P0",
       "slice": "S3",
       "runner": "playwright",
-      "status": "not_started"
+      "status": "passed"
     },
     {
       "id": "I-ALM-04",
@@ -1493,7 +1496,8 @@
       "priority": "P1",
       "slice": "S3",
       "runner": "playwright",
-      "status": "not_started"
+      "status": "passed",
+      "note": "All alarms report persistAcrossSessions true; sched:tick phase kept across a browser restart (phase check is probabilistic: a recreated alarm would match within 2 s about 7% of the time)."
     },
     {
       "id": "I-INC-01",
@@ -1522,7 +1526,8 @@
       "priority": "P0",
       "slice": "S3",
       "runner": "playwright",
-      "status": "not_started"
+      "status": "passed",
+      "note": "Passed with finding D28: a \"spanning\" extension cannot render blocked.html in an incognito main frame (Chrome docs; reproduced on 158). Rules apply and the site never loads (Chrome error page, fails closed). Override log and stats behaviour is verified at the engine command path with an incognito sender. Awaiting Andrew on the incognito gate design."
     },
     {
       "id": "I-EXT-01",
@@ -1608,7 +1613,8 @@
       "priority": "P0",
       "slice": "S3",
       "runner": "script",
-      "status": "not_started"
+      "status": "passed",
+      "note": "Production manifest and bundle checked; every production .js file is free of test-hook strings."
     },
     {
       "id": "I-STO-01",
@@ -1636,7 +1642,7 @@
       "priority": "P0",
       "slice": "S3",
       "runner": "script",
-      "status": "not_started"
+      "status": "passed"
     },
     {
       "id": "I-STO-03",

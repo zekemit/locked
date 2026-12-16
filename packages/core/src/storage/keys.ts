@@ -85,3 +85,6 @@ export function areaOf(key: string): StorageArea | null {
 /** Matches `stats:YYYY-MM-DD` keys; capture 1 is the date. */
 export const STATS_KEY_RE = /^stats:(\d{4}-\d{2}-\d{2})$/;
 export const QUARANTINE_KEY_RE = /^quarantine:\d+$/;
+
+/** Matches `gate:{tabId}:{scopeHash}` session keys; capture 1 is the tab id. */
+export const GATE_KEY_RE = /^gate:(\d+):[0-9a-f]{6,32}$/;

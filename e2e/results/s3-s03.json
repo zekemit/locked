@@ -1,0 +1,27 @@
+{
+  "chrome": "158",
+  "results": {
+    "firstRun": {
+      "redirected": true,
+      "url": "chrome-extension://lnadodllfeidhfaoofkfcpphdkmlbkcg/blocked.html#http://reddit.t",
+      "gateOpened": true
+    },
+    "staticUrlFetchFromWebPage": "blocked",
+    "layer2NavigatesStaticUrl": true,
+    "afterRestart": {
+      "redirected": true,
+      "url": "chrome-extension://lnadodllfeidhfaoofkfcpphdkmlbkcg/blocked.html#http://reddit.t",
+      "gateOpened": true
+    },
+    "afterReload": {
+      "redirected": true,
+      "url": "chrome-extension://lnadodllfeidhfaoofkfcpphdkmlbkcg/blocked.html#http://reddit.t",
+      "gateOpened": true
+    },
+    "afterUpdate": {
+      "redirected": true,
+      "url": "chrome-extension://lnadodllfeidhfaoofkfcpphdkmlbkcg/blocked.html#http://reddit.t",
+      "gateOpened": true
+    }
+  }
+}

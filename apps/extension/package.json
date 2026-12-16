@@ -1,9 +1,14 @@
 {
   "name": "@locked/extension",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
-  "scripts": {},
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "build": "wxt build",
+    "build:test": "wxt build --mode test",
+    "zip": "wxt zip"
+  },
   "dependencies": {
     "@locked/core": "workspace:*",
     "@locked/ui": "workspace:*",
@@ -19,6 +24,7 @@
     "@types/chrome": "0.3.10",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
-    "tailwindcss": "4.3.5"
+    "tailwindcss": "4.3.5",
+    "vitest": "5.1.2"
   }
 }

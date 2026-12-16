@@ -29,6 +29,11 @@ Status: **LOCKED by Andrew on 2026-12-16. Slice 0 complete, results in section 1
 | D21 | Public-suffix guard uses the ICANN section only, from npm `psl@1.15.0` via `tooling/gen-psl-guard.ts` (publicsuffix.org is blocked in the build sandbox). `blogspot.com` and `github.io` stay blockable. | A private-section suffix is a legitimate user target. |
 | D22 | Allowance meter targets carry `setIds[]` and `audible` (spec had one `setId`). Overlapping sets are credited independently. | A URL can match several sets; one `setId` lost time for the others. |
 | D23 | Streak counts a day when `blockedAttempts > 0` or any hourly block exists; no new `DailyStats` field. Migration registry is empty at schema v1 (the v1 to v2 chain is tested with injected steps). | Smallest schema that satisfies U-STA and U-STO tests. |
+| D24 | **`use_dynamic_url: true` ships in production** on the one WAR entry (`blocked.html`). A web page can no longer `fetch` the gate, so the extension is not fingerprintable by a single request. | S-03 criterion met on Chrome 158: gate redirect works after browser restart, `runtime.reload` and a version update (I-SW-04), Layer 2 `tabs.update` to the static URL works, and a page `fetch` of `blocked.html` fails. Changes I-DNR-06 from "blocked.html loads" to "nothing loads". |
+| D25 | **Weakening edits use repeat-after-cooling-off.** The first call returns `FRICTION_REQUIRED` with `gateKey` and `coolingEndsAt`; the person repeats the identical command after the wait. The gate record is a session key derived from a hash of the command, started from the persisted clock, never from the client. | No new message types; the UI shows a countdown and re-sends. Strengthening edits (adding rules) never wait. |
+| D26 | **Engine caps a set at 1,500 rules** (`MAX_RULES_PER_SET`) and 64 sets; `RulesSchema` still parses up to 5,000 per set so a corrupt-but-valid blob is quarantined rather than half-loaded. | Found by the 6,000-host stress test, which quarantined a 6,000-rule set. Capacity tests now use 4 sets of 1,500. |
+| D27 | **The alarm planner owns the whole alarm namespace.** Any alarm whose name is not one of `sched:tick`, `sched:next`, `stats:rollup`, `ovr:*`, `alw:*`, `focus:*` is removed on reconcile. | Observed in a real run (a foreign `probe:*` alarm was deleted on the next wake). Keeps I-ALM-01 "names equal the plan" true by construction. |
+| D28 | **PROPOSED, needs Andrew:** a `"spanning"` extension cannot load its own pages into the main frame of an incognito tab (Chrome's incognito manifest docs; reproduced on Chrome 158: every extension page in an incognito window shows `ERR_BLOCKED_BY_CLIENT`). Rules still apply and the site never loads, but the gate, override and per-attempt stats cannot happen in incognito. Options and recommendation are in the Batch B report. | Locked `incognito: "spanning"` (D6) is unchanged until Andrew decides. |
 
 ## 1. Repository tree (locked)
 
@@ -92,7 +97,7 @@ manifest_version 3 · minimum_chrome_version "128" · incognito "spanning"
 permissions: declarativeNetRequestWithHostAccess, storage, alarms, webNavigation, idle
 host_permissions: <all_urls>
 background: service_worker (module)  ·  action: popup.html  ·  options_ui: { page: options.html, open_in_tab: true }
-web_accessible_resources: [{ resources: ["blocked.html"], matches: ["<all_urls>"] }]
+web_accessible_resources: [{ resources: ["blocked.html"], matches: ["<all_urls>"], use_dynamic_url: true }]   # D24
 externally_connectable: { matches: ["https://locked.innocloud.net/*"] }   # dev adds http://localhost:5173/* via wxt manifest(env) function
 content_security_policy.extension_pages: "script-src 'self'; object-src 'none'; base-uri 'none'; connect-src 'none'"
 key: present only in dev builds
@@ -144,7 +149,7 @@ IDLE ──(focused/audible tab on metered host)──▶ RUNNING(startedAt) in 
 RUNNING ──(tab switch | window blur | idle/locked | alarm tick | rollover)──▶ flush(slice = min(now − startedAt, 120 s)) ──▶ IDLE or RUNNING
 flush ──(used ≥ allowance)──▶ EXHAUSTED ──▶ reconcile + sweep
 ```
-Checkpoint `meter:ckpt` is written to `storage.local` on every tick (60 s), so a browser crash loses at most one tick and a dead SW never inflates usage beyond the 120 s cap. While RUNNING, `alw:{setId}` is set to `now + remaining` as the exact-boundary alarm; `sched:tick` is the backstop.
+Checkpoint `meter:ckpt` (carrying `setIds[]` and `audible`, D22) is written to `storage.local` on every tick (60 s), so a browser crash loses at most one tick and a dead SW never inflates usage beyond the 120 s cap. While RUNNING, `alw:{setId}` is set to `now + remaining` as the exact-boundary alarm; `sched:tick` is the backstop.
 
 ### 5.4 Service worker lifecycle
 `COLD_START → RECONCILING → READY → (30 s idle [V]) → TERMINATED`. Every handler starts with `await ready()`, which resolves immediately when the in-memory epoch equals `engine:epoch`, else runs `reconcileEngineState()`. Reconcile is idempotent, serialized by a module-level promise mutex (one SW instance), and does: load state → prune expired overrides → derive active sets → compile → diff/apply DNR → diff/apply alarms → sweep if rules were added → write `engine:*`. Triggers: `runtime.onStartup`, `onInstalled`, any alarm, `storage.onChanged` for `cfg:*`/`ovr:*` keys (engine keys are ignored to avoid loops), every command, first navigation event after a cold wake.
@@ -173,15 +178,15 @@ IDs are 12-char `[A-Za-z0-9_-]`. `alarmName()` rejects anything over 128 bytes (
 | local | `ovr:active` | `ActiveOverride[]` | |
 | local | `log:{YYYY-MM}` | `OverrideLog[]` | month shards; cap 5,000 total |
 | local | `stats:{YYYY-MM-DD}` | `DailyStats` | retention 400 days |
-| local | `meter:ckpt` | `{ startedAt, tabId, domain, setId, ckptAt }` | crash recovery |
+| local | `meter:ckpt` | `{ startedAt, tabId, domain, setIds[], audible, ckptAt }` | crash recovery; recovers at most one 120 s slice |
 | local | `engine:dnrHash`, `engine:epoch`, `engine:lastReconcile`, `engine:degraded` | | engine-written only |
 | local | `quarantine:{ts}` | raw corrupt blob | one slot, max 64 KB |
 | sync | `s:meta` | `{ v, rev, updatedAt }` | |
 | sync | `s:set:{id}` | compact set | |
 | sync | `s:rules:{setId}:{n}` | compact rule strings | chunks <= 6,144 B; total <= 90 KB of 102,400 [V] |
 | sync | `s:prefs` | prefs subset | |
-| session | `gate:{tabId}:{scopeHash}` | `{ startedAt, endsAt, scope }` | pruned at 30 min and on `tabs.onRemoved` |
-| session | `meter:cur` | `{ tabId, domain, setId, startedAt }` | |
+| session | `gate:{tabId}:{scopeHash}` | `{ startedAt, endsAt, scope, url, attemptNo }` | pruned at 30 min and on `tabs.onRemoved` |
+| session | `meter:cur` | `{ target: { tabId, domain, setIds[], audible } \| null, idle, startedAt }` | |
 | session | `matcher:snap` | compiled matcher + epoch | cold-start accelerator |
 | session | `ext:rl` | per-origin message counters | rate limit |
 
@@ -265,12 +270,15 @@ Environment: Chrome for Testing 158.0.8127.88 driven by Playwright 1.66 (real ex
 |---|---|---|---|
 | S-01 | **PASS** | `regexSubstitution` to `chrome-extension://<id>/blocked.html#\0` redirects. Hash held the exact original URL for typed URLs, link clicks and `window.open`, including `?q=a%20b&x=1`, percent-encoded unicode paths and a `#frag`. A prefix-only regex gave the same full URL. `http://evil@host/` slipped past the plain prefix form and was caught by the userinfo-aware form. | **Fallback A NOT activated.** Gate URL = `blocked.html#<original>`. Production regex form is D15. |
 | S-02 | **PASS** | With WAR = `[blocked.html]`: link click, `window.open` and typed URL all reach the gate; gate script, CSS and the Geist font load. Control without WAR: typed URL works, but link click and `window.open` end on `chrome-error://chromewebdata/`. A web page can `fetch` `blocked.html` (200) but not `options.html`, `gate.js` or `manifest.json`. | WAR is required and exactly `blocked.html`. The one-file fingerprint is accepted (see S-03). |
-| S-03 | INFO | With `use_dynamic_url: true` the redirect still worked on every path, and a web page's `fetch` of the static `blocked.html` URL failed. Restart and update behaviour not yet tested. | Candidate that closes the fingerprint. Ship static URL in v1 unless the S3 restart/update test (add to I-SW-04) passes. |
+| S-03 | **PASS (S3)** | With `use_dynamic_url: true`: redirect works on first run, after a browser restart, after `chrome.runtime.reload()` and after a version bump on the same profile (I-SW-04, `e2e/results/s3-s03.json`); Layer 2 navigation to the static URL works; a web page's `fetch` of `blocked.html` fails. | **Decision D24: ship dynamic.** |
 | S-04 | **PASS** | `declarativeNetRequestWithHostAccess` + `<all_urls>` alone: redirect works and an `allow` rule at priority 100 beats the redirect at 50. Control with only `declarativeNetRequest` and no host permissions: the rule installs but never redirects. | Permission list in D6 stands. |
 | S-05 | **PENDING_LIVE_DEPLOY** | Local `wrangler dev`: all `_headers` (HSTS, CSP exact, XFO, COOP, nosniff) applied on `/`, on SPA-fallback routes `/insights` and `/deep/link/x`, and `/_headers` returned SPA HTML (not served as a file). Listing `_headers` in `.assetsignore` did not drop headers locally. Side finding: `/assets/missing.js` returned `200 text/html`. | `.assetsignore` still must not list `_headers` (deploy behaviour unverified). D16 for caching. **Live check required:** `bash tooling/post-deploy-check.sh https://locked.innocloud.net` after the first deploy. |
 | S-06 | **PASS** | 1,024 ASCII bytes accepted, 1,025 rejected: message "Alarm name size is 1025 bytes which exceeds the limit of 1024 bytes." Error class is `Error` (not `TypeError`) and arrives as a **rejected promise**, not a synchronous throw. Four-byte characters count in bytes (256 accepted, 257 rejected). `persistAcrossSessions` accepted and returned by `getAll()`. | `alarmsAdapter` must `await` and catch. Internal 128-byte budget unchanged. |
 | S-07 | INFO | One-shots fired 2 ms (500 ms), 1 ms (2 s) and 2 ms (3 s `delayInMinutes: 0.05`) after their scheduled time; a 6 s periodic alarm fired every 6,001 to 6,002 ms. | Sub-30 s alarms work on Chrome 158. `alw:{setId}` may use the exact remaining time, clamped to >= 1 s. Periodic alarms stay >= 30 s by policy. |
 | S-08 | **PASS** | Production Vite + React 19 + Tailwind v4 build served with `style-src 'self'`: zero violations; Tailwind classes, CSSOM writes, SVG presentation attributes, a keyframe animation and React's client-rendered `style` prop all applied. | The no-`style`-prop lint rule stays as policy (Andrew's watchpoint and a guard for SSR or `setAttribute`), but is not required by the CSP in a client-rendered app. |
 | S-09 | **PASS** | 10 forced cold SW restarts (`stopAllWorkers`, woken by an alarm). 500 hosts compile to 162 rules, all `isRegexSupported`. No-op reconcile finished at p50 9.3 ms / p95 11.5 ms after SW start; first full apply 67.6 ms. | Budget (50 ms) met with room; matcher snapshot in `storage.session` is optional. Re-measure on CI hardware in S3. Capacity finding recorded as D14. |
+| S-09 (S3 re-measure) | **PASS** | Real `reconcileLocked`, 500 hosts, 3 sets (100 dynamic rules after packing), 12 forced cold restarts each. Unchanged state: p50 26 ms / p95 33 ms (max 33). Full rebuild after wiping rules: p50 65 ms / p95 79 ms (max 79). Data: `e2e/results/s3-s09.json`. Headless Chrome 158 on the build container, not CI hardware. | Unchanged-state budget (50 ms) holds with the real engine (the Slice 0 probe measured 9 ms because it skipped state loading, validation and hashing). Matcher snapshot in session storage stays optional. |
+| F-01 (S3) | **FINDING** | A `"spanning"` extension cannot load its own pages into the main frame of an incognito tab: opening `options.html`, `popup.html` or the gate in an incognito window yields `ERR_BLOCKED_BY_CLIENT`, with "Allow in Incognito" on and the extension active in both profiles. Documented at developer.chrome.com/docs/extensions/reference/manifest/incognito. | **D28 (proposed).** I-INC-02 passes on what is true: rules apply, the site never loads, engine-level incognito handling keeps no URL and counts stats. |
+| H-01 (S3) | NOTE | Chrome 158 leaves a command-line-loaded unpacked extension DISABLED after `chrome.runtime.reload()` (`unsupportedDeveloperExtension`); the e2e harness re-enables it with `management.setEnabled`. Playwright keeps listing a stopped service worker and re-attaches the same object on restart, so the harness tracks cold state through CDP `ServiceWorker.workerVersionUpdated`. Playwright's `goBack` hangs on a bfcache restore; the tests drive `history.back()` from the page. | Harness behaviour only; no product change. |
 
-Open items carried into S1-S3: S-05 live check; S-03 restart/update test; first S3 run must re-confirm S-09 timing with the real reconcile code.
+Open items carried into S4-S8: S-05 live check after the first deploy; D28 incognito gate design; CI hardware re-measure of S-09.

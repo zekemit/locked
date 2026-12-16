@@ -4,6 +4,12 @@ import type {
   BlockRuleSchema,
   BlockSetSchema,
   DailyStatsSchema,
+  DegradedSchema,
+  GateRecordSchema,
+  LastReconcileSchema,
+  MeterCkptSchema,
+  MeterStateSchema,
+  MeterTargetSchema,
   OverrideCategorySchema,
   OverrideLogSchema,
   PrefsSchema,
@@ -38,3 +44,10 @@ export const PROTECTED_TARGETS: ReadonlyArray<{ readonly host: string; readonly 
   { host: 'chromewebstore.google.com', path: null },
   { host: 'chrome.google.com', path: '/webstore' },
 ];
+
+export type MeterTargetState = z.infer<typeof MeterTargetSchema>;
+export type MeterStateRecord = z.infer<typeof MeterStateSchema>;
+export type MeterCkpt = z.infer<typeof MeterCkptSchema>;
+export type GateRecord = z.infer<typeof GateRecordSchema>;
+export type Degraded = z.infer<typeof DegradedSchema>;
+export type LastReconcile = z.infer<typeof LastReconcileSchema>;

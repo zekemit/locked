@@ -88,3 +88,56 @@ export const PrefsSchema = z.object({
   shareTopDomains: z.boolean(),
   onboardingDone: z.boolean(),
 });
+
+// --- Engine state persisted by the service worker (S3) -------------------------------------------------
+
+const id12 = z.string().regex(/^[A-Za-z0-9_-]{12}$/);
+
+/** D22: a metered tab credits every matching allowance set, so the target carries `setIds[]` (never one `setId`) and `audible`. */
+export const MeterTargetSchema = z.object({
+  tabId: z.number().int(),
+  domain: z.string(),
+  setIds: z.array(id12).min(1).max(64),
+  audible: z.boolean(),
+});
+
+/** The live meter record (session area): the live state of the allowance meter. */
+export const MeterStateSchema = z.object({
+  target: MeterTargetSchema.nullable(),
+  idle: z.enum(['active', 'idle', 'locked']),
+  startedAt: z.number().nonnegative().nullable(),
+});
+
+/** The meter crash checkpoint (local area): written on every tick so a browser crash loses at most one tick (architecture.md 5.3). */
+export const MeterCkptSchema = MeterTargetSchema.extend({
+  startedAt: z.number().nonnegative(),
+  ckptAt: z.number().nonnegative(),
+});
+
+/** One gate record per tab and scope (session area). `endsAt` is informational; the service worker recomputes cooling-off. */
+export const GateRecordSchema = z.object({
+  startedAt: z.number().nonnegative(),
+  endsAt: z.number().nonnegative(),
+  scope: z.string().max(512),
+  /** The blocked URL, kept only in session storage (memory) so override.request can re-evaluate it. */
+  url: z.string().max(8192),
+  attemptNo: z.number().int().positive(),
+});
+
+export const DEGRADED_REASONS = ['dnr_update_failed', 'regex_quota', 'state_corrupt', 'read_only'] as const;
+/** The engine degraded flag (local area): the popup and options banner read this. Layer 2 keeps enforcing while it is set. */
+export const DegradedSchema = z.object({
+  reason: z.enum(DEGRADED_REASONS),
+  at: z.number().nonnegative(),
+  detail: z.string().max(300).optional(),
+});
+
+export const LastReconcileSchema = z.object({
+  at: z.number().nonnegative(),
+  reason: z.string().max(40),
+  durationMs: z.number().nonnegative(),
+  redirectRules: z.number().int().nonnegative(),
+  allowRules: z.number().int().nonnegative(),
+  hash: z.string(),
+  changed: z.boolean(),
+});

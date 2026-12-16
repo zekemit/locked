@@ -1,5 +1,22 @@
 {
   "extends": "../tsconfig.base.json",
-  "compilerOptions": { "lib": ["ES2023", "DOM", "DOM.Iterable"], "types": ["node", "chrome"], "jsx": "react-jsx", "allowImportingTsExtensions": true },
-  "include": ["harness", "spikes"]
+  "compilerOptions": {
+    "lib": [
+      "ES2023",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "types": [
+      "node",
+      "chrome"
+    ],
+    "jsx": "react-jsx",
+    "allowImportingTsExtensions": true
+  },
+  "include": [
+    "harness",
+    "spikes",
+    "s3",
+    "vitest.config.ts"
+  ]
 }

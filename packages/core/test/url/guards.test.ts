@@ -117,3 +117,33 @@ describe('U-URL-07 wildcard grammar', () => {
     },
   );
 });
+
+describe('D20 protected-host errors carry actionable suggestions', () => {
+  const err = (input: string, exactHost = false) => {
+    const r = parsePattern(input, { exactHost });
+    if (r.ok) throw new Error(`${input} unexpectedly parsed`);
+    return r.error;
+  };
+  it('google.com suggests the exact host www.google.com and names the protected target', () => {
+    const e = err('google.com');
+    expect(e.code).toBe('PROTECTED_HOST');
+    expect(e.protectedTarget).toBe('chromewebstore.google.com');
+    expect(e.suggestions).toEqual([{ pattern: 'www.google.com', exactHost: true }]);
+    expect(e.reason).toContain('www.google.com');
+  });
+  it('google.com/search and *.google.com suggest www.google.com variants', () => {
+    expect(err('google.com/search').suggestions).toEqual([{ pattern: 'www.google.com/search', exactHost: true }]);
+    expect(err('*.google.com').suggestions).toEqual([{ pattern: 'www.google.com', exactHost: true }]);
+  });
+  it('a suggestion is itself accepted when parsed exactly', () => {
+    const s = err('google.com').suggestions?.[0];
+    expect(s).toBeDefined();
+    const again = parsePattern(s!.pattern, { exactHost: s!.exactHost });
+    expect(again.ok).toBe(true);
+  });
+  it('a protected host itself has no suggestion', () => {
+    const e = err('locked.innocloud.net');
+    expect(e.suggestions).toEqual([]);
+    expect(e.protectedTarget).toBe('locked.innocloud.net');
+  });
+});

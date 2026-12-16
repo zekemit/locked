@@ -68,10 +68,20 @@ export function parseCommand(raw: unknown): Result<Command> {
 
 export const ResponseSchema = z.union([
   z.object({ ok: z.literal(true), data: z.unknown() }),
-  z.object({ ok: z.literal(false), error: z.object({ code: z.enum(ERROR_CODES), message: z.string() }) }),
+  z.object({ ok: z.literal(false), error: z.object({ code: z.enum(ERROR_CODES), message: z.string(), gateKey: z.string().optional(), coolingEndsAt: z.number().optional(), suggestions: z.array(z.object({ pattern: z.string(), exactHost: z.boolean() })).optional() }) }),
 ]);
 
-export type Response<T = unknown> = { readonly ok: true; readonly data: T } | { readonly ok: false; readonly error: { readonly code: ErrorCode; readonly message: string } };
+export interface ResponseError {
+  readonly code: ErrorCode;
+  readonly message: string;
+  /** `FRICTION_REQUIRED`: the cooling-off gate to complete, then repeat the same command. */
+  readonly gateKey?: string;
+  readonly coolingEndsAt?: number;
+  /** `PROTECTED_HOST`: narrower patterns the UI can offer (D20). */
+  readonly suggestions?: readonly { readonly pattern: string; readonly exactHost: boolean }[];
+}
+
+export type Response<T = unknown> = { readonly ok: true; readonly data: T } | { readonly ok: false; readonly error: ResponseError };
 
 export const okResponse = <T>(data: T): Response<T> => ({ ok: true, data });
-export const errResponse = (code: ErrorCode, message: string): Response<never> => ({ ok: false, error: { code, message } });
+export const errResponse = (code: ErrorCode, message: string, extra: Omit<ResponseError, 'code' | 'message'> = {}): Response<never> => ({ ok: false, error: { code, message, ...extra } });

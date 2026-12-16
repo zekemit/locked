@@ -6,7 +6,8 @@
   "scripts": {
     "spikes": "tsx spikes/run-all.ts",
     "spikes:dnr": "tsx spikes/run-all.ts dnr",
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run -c vitest.config.ts"
   },
   "devDependencies": {
     "@tailwindcss/vite": "4.3.5",
@@ -21,5 +22,8 @@
     "tailwindcss": "4.3.5",
     "vite": "8.4.4",
     "wrangler": "4.174.0"
+  },
+  "dependencies": {
+    "@locked/core": "workspace:*"
   }
 }

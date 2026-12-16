@@ -15,8 +15,9 @@
     "audit:tokens": "tsx tooling/contrast-check.ts && tsx tooling/tokens-parity.ts",
     "build": "pnpm -r --if-present build",
     "spikes": "pnpm --filter @locked/e2e spikes",
-    "check": "pnpm typecheck && pnpm lint && pnpm lint:css && pnpm test && pnpm audit:tokens",
-    "gen:psl": "tsx tooling/gen-psl-guard.ts"
+    "check": "pnpm typecheck && pnpm lint && pnpm lint:css && pnpm test && pnpm audit:tokens && pnpm test:e2e",
+    "gen:psl": "tsx tooling/gen-psl-guard.ts",
+    "test:e2e": "pnpm --filter @locked/e2e test"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",

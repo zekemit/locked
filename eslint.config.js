@@ -67,11 +67,18 @@ export default tseslint.config(
     },
   },
   {
+    // Engine: ports only. No chrome global, so the whole engine runs against fakes in Vitest.
+    files: ['apps/extension/src/engine/**/*.ts'],
+    rules: {
+      'no-restricted-globals': ['error', ...asGlobals(['chrome', 'browser', 'window', 'document'])],
+    },
+  },
+  {
     files: ['apps/extension/src/entrypoints/background.ts', 'apps/extension/src/adapters/storageAdapter.ts', 'apps/extension/src/adapters/syncMirror.ts'],
     rules: { 'no-restricted-syntax': ['error', ALARM_WRITE_ONLY()], 'no-restricted-imports': 'off' },
   },
   {
-    files: ['apps/extension/src/adapters/alarmsAdapter.ts'],
+    files: ['apps/extension/src/adapters/alarmsAdapter.ts', 'apps/extension/src/adapters/testHooks.ts'],
     rules: { 'no-restricted-syntax': ['error', STORAGE_ONLY()] },
   },
 );
