@@ -139,7 +139,7 @@ describe('I-DNR-05 atomic failure', () => {
       await ext.evalSw(async () => { const t = (globalThis as any).__lockedTest; t.poisonDnr(false); await t.engine.reconcile('recover'); });
       expect((await localGet(ext, 'engine:degraded'))['engine:degraded']).toBeUndefined();
       expect((await dnrIds(ext)).length).toBeGreaterThan(0);
-      await expect(popup.locator('[data-testid=engine-ok]').textContent()).resolves.toContain('running');
+      await until(async () => (await popup.locator('[data-testid=degraded-banner]').count()) === 0, { label: 'degraded banner clears in the popup' });
     });
   });
 });

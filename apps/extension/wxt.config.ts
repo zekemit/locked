@@ -16,7 +16,10 @@ export default defineConfig({
   vite: ({ mode }) => ({
     plugins: [tailwindcss()],
     // Test hooks (clock, idle injection, DNR poisoning) exist only when this is true, and the bundler removes them otherwise.
-    define: { __LOCKED_TEST__: JSON.stringify(mode === 'test') },
+    // The test build must run the production React (no StrictMode double effects, no dev warnings), so NODE_ENV is pinned.
+    define: { __LOCKED_TEST__: JSON.stringify(mode === 'test'), 'process.env.NODE_ENV': JSON.stringify('production') },
+    // Pinned with NODE_ENV above: production React needs the production JSX runtime (no jsxDEV).
+    oxc: { jsx: { development: false } },
     build: { sourcemap: false },
   }),
   manifest: ({ mode }) => ({

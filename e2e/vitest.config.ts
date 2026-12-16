@@ -4,7 +4,7 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   test: {
     name: 'e2e',
-    include: ['s3/**/*.test.ts'],
+    include: ['s*/**/*.test.ts'],
     environment: 'node',
     globalSetup: ['./global-setup.ts'],
     testTimeout: 180_000,

@@ -1,4 +1,4 @@
 import { defineConfig } from 'vitest/config';
 export default defineConfig({
-  test: { projects: ['packages/core', 'apps/extension', 'tooling'] },
+  test: { projects: ['packages/core', 'packages/ui', 'apps/extension', 'tooling'] },
 });

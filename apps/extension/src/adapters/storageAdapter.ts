@@ -44,3 +44,12 @@ export function onStorageChanged(listener: (changes: Record<string, chrome.stora
     if (area === 'local' || area === 'sync' || area === 'session') listener(changes, area);
   });
 }
+
+/** Subscribes a page to storage changes and returns the unsubscribe. Pages use it to re-read, never to write. */
+export function watchStorage(listener: (changes: Record<string, chrome.storage.StorageChange>, area: Area) => void): () => void {
+  const handler = (changes: Record<string, chrome.storage.StorageChange>, area: string): void => {
+    if (area === 'local' || area === 'sync' || area === 'session') listener(changes, area);
+  };
+  chrome.storage.onChanged.addListener(handler);
+  return () => chrome.storage.onChanged.removeListener(handler);
+}

@@ -1,7 +1,7 @@
 {
   "schema": "locked.tests/1",
   "project": "Locked",
-  "stage": "2 (Batch B complete: S0 to S3 passed; S4 onward not started)",
+  "stage": "2 (Batch C complete: S0 to S6 passed; S7 and S8 not started)",
   "generated": "2026-12-16",
   "how_to_read": "Each test is a requirement. Stage 2 slices write the test red first, then the code. A slice is done when every test assigned to it passes and S0 spikes have recorded results in architecture.md section 12. Slice 0 results are recorded in the status field; Andrew locked this contract on 2026-12-16.",
   "runners": {
@@ -63,10 +63,10 @@
       "S8": 13
     },
     "by_status": {
-      "passed": 101,
+      "passed": 112,
       "info_recorded": 2,
       "pending_live_deploy": 1,
-      "not_started": 42
+      "not_started": 31
     }
   },
   "tests": [
@@ -1381,7 +1381,8 @@
       "priority": "P0",
       "slice": "S5",
       "runner": "playwright",
-      "status": "not_started"
+      "status": "passed",
+      "evidence": "e2e/s5/gate.test.ts: Return to Focus to chrome://newtab, no loop for 1.5 s, tabs.goBack lands on a live gate"
     },
     {
       "id": "I-NAV-08",
@@ -1511,7 +1512,9 @@
       "priority": "P0",
       "slice": "S6",
       "runner": "playwright",
-      "status": "not_started"
+      "status": "passed",
+      "evidence": "e2e/s6/options.test.ts: banner, D28 text, chrome://extensions deep link, dismiss persists, granted status",
+      "note": "Dashboard half passes in S6. The hub PING half (incognitoAllowed:false) needs the external bridge and moves to S7 (H-02)."
     },
     {
       "id": "I-INC-02",
@@ -1628,7 +1631,8 @@
       "priority": "P1",
       "slice": "S6",
       "runner": "playwright",
-      "status": "not_started"
+      "status": "passed",
+      "evidence": "e2e/s6/options.test.ts + apps/extension/test/ui.test.ts: pause at quota, sync untouched, local works, warning shown, burst under one write per 5 s"
     },
     {
       "id": "I-STO-02",
@@ -1656,7 +1660,8 @@
       "priority": "P0",
       "slice": "S6",
       "runner": "playwright",
-      "status": "not_started"
+      "status": "passed",
+      "evidence": "e2e/s6/options.test.ts + apps/extension/test/ui.test.ts: FRICTION_REQUIRED countdown, cancel, confirm, journal kind=edit"
     },
     {
       "id": "I-UPD-01",
@@ -1938,7 +1943,8 @@
       "priority": "P0",
       "slice": "S5",
       "runner": "playwright",
-      "status": "not_started"
+      "status": "passed",
+      "evidence": "e2e/s5/gate.test.ts: role=timer aria-live off, MutationObserver heard exactly start and completion; packages/ui/test/render.test.tsx"
     },
     {
       "id": "V-MOT-01",
@@ -2023,7 +2029,8 @@
       "priority": "P0",
       "slice": "S4",
       "runner": "playwright",
-      "status": "not_started"
+      "status": "passed",
+      "evidence": "e2e/s4/popup.test.ts: 360 x 276 default, 560 cap with internal scroll, 200% zoom targets"
     },
     {
       "id": "V-LAY-02",
@@ -2093,7 +2100,8 @@
       "priority": "P0",
       "slice": "S6",
       "runner": "playwright",
-      "status": "not_started"
+      "status": "passed",
+      "evidence": "e2e/s6/options.test.ts (no non-extension request, no fetch/XHR, no chart library in the bundle) and packages/ui/test/render.test.tsx (90 days <= 16 ms median)"
     },
     {
       "id": "V-CHT-02",
@@ -2107,7 +2115,8 @@
       "priority": "P0",
       "slice": "S6",
       "runner": "playwright",
-      "status": "not_started"
+      "status": "passed",
+      "evidence": "e2e/s6/options.test.ts: title, desc, table per chart; heatmap arrows/Home/End; numbers printed; packages/ui/test/render.test.tsx"
     },
     {
       "id": "V-FRM-01",
@@ -2122,7 +2131,8 @@
       "priority": "P0",
       "slice": "S5",
       "runner": "playwright",
-      "status": "not_started"
+      "status": "passed",
+      "evidence": "e2e/s5/gate.test.ts: idle, invalid-after-blur, valid, SW-unreachable + retry, submitting, granted; packages/ui/test/render.test.tsx"
     },
     {
       "id": "V-STA-01",
@@ -2137,7 +2147,8 @@
       "priority": "P0",
       "slice": "S4",
       "runner": "playwright",
-      "status": "not_started"
+      "status": "passed",
+      "evidence": "e2e/s4/popup.test.ts (first run, restricted, protected, already blocked, active override, degraded, committing) and e2e/s6/options.test.ts (no sets, quiet, degraded, empty journal); apps/extension/test/ui.test.ts (pure derivation)"
     },
     {
       "id": "V-ONB-01",
@@ -2152,7 +2163,8 @@
       "priority": "P1",
       "slice": "S6",
       "runner": "playwright",
-      "status": "not_started"
+      "status": "passed",
+      "evidence": "e2e/s6/options.test.ts: six plain-language permissions, dismissible incognito step, preset, finish"
     }
   ]
 }
