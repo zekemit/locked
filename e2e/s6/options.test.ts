@@ -62,7 +62,7 @@ describe('I-INC-01 incognito access not granted', () => {
 
       // dismissible, and it stays dismissed after a reload, leaving a one-line status
       await page.locator('[data-testid=incognito-dismiss]').click();
-      await expect(banner.count()).resolves.toBe(0);
+      await banner.waitFor({ state: 'detached', timeout: 5000 });
       await expect(page.locator('[data-testid=incognito-status]').getAttribute('data-allowed')).resolves.toBe('false');
       await page.reload();
       await page.waitForSelector('[data-testid=incognito-status]');
@@ -100,7 +100,7 @@ describe('I-STO-03 weakening edit friction end to end', () => {
 
       // cancelling keeps the block
       await page.locator('[data-testid=friction-cancel]').click();
-      await expect(banner.count()).resolves.toBe(0);
+      await banner.waitFor({ state: 'detached', timeout: 5000 });
       expect((await snapshot(ext)).sets[0].enabled).toBe(true);
 
       // again, this time all the way through
@@ -110,7 +110,7 @@ describe('I-STO-03 weakening edit friction end to end', () => {
       await expect(confirm.textContent()).resolves.toBe('Confirm change');
       await confirm.click();
       await until(async () => (await snapshot(ext)).sets[0].enabled === false, { label: 'set turned off' });
-      await expect(banner.count()).resolves.toBe(0);
+      await banner.waitFor({ state: 'detached', timeout: 5000 });
 
       // the journal has it, next to overrides
       await page.goto(`${ext.base}/options.html#/journal`);
