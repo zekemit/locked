@@ -1527,7 +1527,7 @@
       "slice": "S3",
       "runner": "playwright",
       "status": "passed",
-      "note": "Passed with finding D28: a \"spanning\" extension cannot render blocked.html in an incognito main frame (Chrome docs; reproduced on 158). Rules apply and the site never loads (Chrome error page, fails closed). Override log and stats behaviour is verified at the engine command path with an incognito sender. Awaiting Andrew on the incognito gate design."
+      "note": "Passed with finding D28: a \"spanning\" extension cannot render blocked.html in an incognito main frame (Chrome docs; reproduced on 158). Rules apply and the site never loads (Chrome error page, fails closed). Override log and stats behaviour is verified at the engine command path with an incognito sender. Andrew decided 2026-12-16: keep spanning, fail closed in v1 (D28)."
     },
     {
       "id": "I-EXT-01",
