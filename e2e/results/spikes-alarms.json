@@ -1,0 +1,115 @@
+[
+  {
+    "id": "S-06",
+    "question": "alarms.create name over 1,024 bytes; persistAcrossSessions accepted",
+    "status": "PASS",
+    "observed": {
+      "chrome": "158.0.8127.88",
+      "ascii1024": {
+        "ok": true
+      },
+      "ascii1025": {
+        "ok": false,
+        "errorName": "Error",
+        "isTypeError": false,
+        "message": "Alarm name size is 1025 bytes which exceeds the limit of 1024 bytes."
+      },
+      "fourByteChars256_1024bytes": {
+        "ok": true
+      },
+      "fourByteChars257_1028bytes": {
+        "ok": false,
+        "errorName": "Error",
+        "isTypeError": false,
+        "message": "Alarm name size is 1028 bytes which exceeds the limit of 1024 bytes."
+      },
+      "persistAcrossSessionsTrue": {
+        "ok": true
+      },
+      "persistAcrossSessionsFalse": {
+        "ok": true
+      },
+      "throwsSynchronously": false,
+      "getAllShape": [
+        {
+          "nameBytes": 1024,
+          "keys": [
+            "name",
+            "persistAcrossSessions",
+            "scheduledTime"
+          ]
+        },
+        {
+          "nameBytes": 1024,
+          "keys": [
+            "name",
+            "persistAcrossSessions",
+            "scheduledTime"
+          ]
+        },
+        {
+          "nameBytes": 6,
+          "keys": [
+            "name",
+            "persistAcrossSessions",
+            "scheduledTime"
+          ]
+        },
+        {
+          "nameBytes": 7,
+          "keys": [
+            "name",
+            "persistAcrossSessions",
+            "scheduledTime"
+          ]
+        }
+      ]
+    },
+    "decision": "Limit enforced on this Chrome (158.0.8127.88): 1,024 ASCII bytes accepted, 1,025 rejected with Error; four-byte characters are counted in bytes (256 accepted: true, 257 rejected: true). The error is delivered as a rejected promise (not a synchronous throw). alarmsAdapter must await and catch. persistAcrossSessions is accepted."
+  },
+  {
+    "id": "S-07",
+    "question": "One-shot alarm with when < 30 s from now; sub-30 s periodic",
+    "status": "INFO",
+    "observed": {
+      "chrome": "158.0.8127.88",
+      "oneShots": [
+        {
+          "alarm": "t500ms",
+          "fires": [
+            {
+              "afterCreateMs": 502,
+              "lateVsScheduledMs": 2
+            }
+          ]
+        },
+        {
+          "alarm": "t2000ms",
+          "fires": [
+            {
+              "afterCreateMs": 2001,
+              "lateVsScheduledMs": 1
+            }
+          ]
+        },
+        {
+          "alarm": "d0.05min",
+          "fires": [
+            {
+              "afterCreateMs": 3003,
+              "lateVsScheduledMs": 1.695068359375
+            }
+          ]
+        }
+      ],
+      "periodicEvery6s": {
+        "fires": 3,
+        "gapsMs": [
+          6001,
+          6002
+        ]
+      }
+    },
+    "decision": "Sub-30 s one-shots fire on time on this Chrome (documented minimum is 1 s). Allowance boundary alarms alw:{setId} may therefore use the exact remaining time (clamped to >= 1 s). Periodic alarms still use >= 30 s by policy; sched:tick backstops late or missed one-shots."
+  }
+]

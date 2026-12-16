@@ -1,0 +1,646 @@
+[
+ {
+  "id": "S-01",
+  "question": "DNR redirect via regexSubstitution to chrome-extension://<id>/blocked.html#\\0",
+  "status": "PASS",
+  "observed": {
+   "chrome": "158.0.8127.88",
+   "install": {
+    "ok": true,
+    "support": {
+     "10000": {
+      "isSupported": true
+     },
+     "10001": {
+      "isSupported": true
+     }
+    }
+   },
+   "typedNavigation": {
+    "finalUrl": "chrome-extension://fcfepbbdnpkjgpdkdgbbfodbhjckollg/blocked.html#http://reddit.test:39847/r/rust?q=a%20b&x=1",
+    "title": "gate",
+    "gate": {
+     "ok": "1",
+     "css": "1",
+     "font": "true",
+     "domain": "http://reddit.test:39847/r/rust?q=a%20b&x=1"
+    },
+    "originalRecovered": true
+   },
+   "originalRecoveredExactly": true,
+   "fragmentAndUnicodeCase": {
+    "finalUrl": "chrome-extension://fcfepbbdnpkjgpdkdgbbfodbhjckollg/blocked.html#http://reddit.test:39847/p%C3%A4th/%E2%9C%93?k=v&k=w#frag",
+    "title": "gate"
+   },
+   "prefixOnlyRegexSemantics": {
+    "finalUrl": "chrome-extension://fcfepbbdnpkjgpdkdgbbfodbhjckollg/blocked.html#http://prefix.test:39847/p/q?z=1",
+    "title": "gate"
+   },
+   "userinfoBypass": {
+    "f1PlainForm": {
+     "finalUrl": "http://evil.example@f1.test:39847/x",
+     "title": "SITE f1.test/x"
+    },
+    "f2UserinfoForm": {
+     "finalUrl": "chrome-extension://fcfepbbdnpkjgpdkdgbbfodbhjckollg/blocked.html#http://evil.example:pw@f2.test:39847/x",
+     "title": "gate"
+    },
+    "f2Plain": {
+     "finalUrl": "chrome-extension://fcfepbbdnpkjgpdkdgbbfodbhjckollg/blocked.html#http://f2.test:39847/x",
+     "title": "gate"
+    }
+   },
+   "originalUrl": "http://reddit.test:39847/r/rust?q=a%20b&x=1"
+  },
+  "decision": "regexSubstitution to an extension URL works in Chrome stable. Both a whole-URL regex and a prefix-only regex yield the full original URL in the hash (only the matched prefix is replaced; the unmatched remainder is appended), so rules use the shorter prefix form ending at a boundary. Query, fragment and percent-encoding are preserved byte for byte. A URL with embedded credentials (http://user@host/) slips past the plain prefix form but is caught by the userinfo-aware form, which is therefore the production form."
+ },
+ {
+  "id": "S-02",
+  "question": "web_accessible_resources = blocked.html only is sufficient",
+  "status": "PASS",
+  "observed": {
+   "primary": {
+    "linkClick": {
+     "finalUrl": "chrome-extension://fcfepbbdnpkjgpdkdgbbfodbhjckollg/blocked.html#http://reddit.test:39847/r/rust?q=a%20b&x=1",
+     "title": "gate",
+     "gate": {
+      "ok": "1",
+      "css": "1",
+      "font": "true",
+      "domain": "http://reddit.test:39847/r/rust?q=a%20b&x=1"
+     }
+    },
+    "windowOpen": {
+     "finalUrl": "chrome-extension://fcfepbbdnpkjgpdkdgbbfodbhjckollg/blocked.html#http://reddit.test:39847/open",
+     "title": "gate"
+    },
+    "typed": {
+     "ok": "1",
+     "css": "1",
+     "font": "true",
+     "domain": "http://reddit.test:39847/r/rust?q=a%20b&x=1"
+    },
+    "webProbe": {
+     "blocked.html": "status 200",
+     "options.html": "blocked: Failed to fetch",
+     "gate.js": "blocked: Failed to fetch",
+     "manifest.json": "blocked: Failed to fetch"
+    }
+   },
+   "controlWithoutWar": {
+    "typed": {
+     "finalUrl": "chrome-extension://dpiakhjghkneiglnhniekoeficobdlio/blocked.html#http://reddit.test:39847/r/rust?q=a%20b&x=1",
+     "title": "gate",
+     "gate": {
+      "ok": "1",
+      "css": "1",
+      "font": "true",
+      "domain": "http://reddit.test:39847/r/rust?q=a%20b&x=1"
+     },
+     "originalRecovered": true
+    },
+    "linkClick": {
+     "finalUrl": "chrome-error://chromewebdata/",
+     "title": "chrome-extension://dpiakhjghkneiglnhniekoeficobdlio/blocked.html#http://reddit.test:39847/r/rust?q=a%20b&x=1",
+     "gate": null
+    },
+    "windowOpen": {
+     "finalUrl": "chrome-error://chromewebdata/",
+     "title": "chrome-extension://dpiakhjghkneiglnhniekoeficobdlio/blocked.html#http://reddit.test:39847/open"
+    },
+    "webProbe": {
+     "blocked.html": "blocked: Failed to fetch",
+     "options.html": "blocked: Failed to fetch",
+     "gate.js": "blocked: Failed to fetch",
+     "manifest.json": "blocked: Failed to fetch"
+    }
+   }
+  },
+  "decision": "Only blocked.html is listed. Gate script, stylesheet and font load from the page itself. options.html is not fetchable by web pages. Note blocked.html itself is fetchable by any site (accepted fingerprint of one file)."
+ },
+ {
+  "id": "S-03",
+  "question": "use_dynamic_url compatibility with regexSubstitution redirect",
+  "status": "INFO",
+  "observed": {
+   "redirectedToGate": true,
+   "typed": {
+    "finalUrl": "chrome-extension://lnmnacdenadkakacdhdbiebkencbomdk/blocked.html#http://reddit.test:39847/r/rust?q=a%20b&x=1",
+    "title": "gate",
+    "gate": {
+     "ok": "1",
+     "css": "1",
+     "font": "true",
+     "domain": "http://reddit.test:39847/r/rust?q=a%20b&x=1"
+    },
+    "originalRecovered": true
+   },
+   "linkClick": {
+    "finalUrl": "chrome-extension://lnmnacdenadkakacdhdbiebkencbomdk/blocked.html#http://reddit.test:39847/r/rust?q=a%20b&x=1",
+    "title": "gate",
+    "gate": {
+     "ok": "1",
+     "css": "1",
+     "font": "true",
+     "domain": "http://reddit.test:39847/r/rust?q=a%20b&x=1"
+    }
+   },
+   "install": {
+    "ok": true,
+    "support": {
+     "10000": {
+      "isSupported": true
+     },
+     "10001": {
+      "isSupported": true
+     }
+    }
+   },
+   "webProbeStaticUrl": {
+    "blocked.html": "blocked: Failed to fetch",
+    "options.html": "blocked: Failed to fetch",
+    "gate.js": "blocked: Failed to fetch",
+    "manifest.json": "blocked: Failed to fetch"
+   },
+   "webProbeControlWithoutDynamicUrl": {
+    "blocked.html": "status 200",
+    "options.html": "blocked: Failed to fetch",
+    "gate.js": "blocked: Failed to fetch",
+    "manifest.json": "blocked: Failed to fetch"
+   }
+  },
+  "decision": "use_dynamic_url keeps the DNR redirect working AND stops web pages fetching the static blocked.html URL (fingerprint closed). Candidate to adopt; production adoption waits for the S3 restart/update test (dynamic ids rotate on browser restart and extension reload)."
+ },
+ {
+  "id": "S-04",
+  "question": "declarativeNetRequestWithHostAccess alone supports redirect and allow",
+  "status": "PASS",
+  "observed": {
+   "primaryRedirect": "chrome-extension://fcfepbbdnpkjgpdkdgbbfodbhjckollg/blocked.html#http://reddit.test:39847/r/rust?q=a%20b&x=1",
+   "primaryAllowOverRedirect": {
+    "install": {
+     "ok": true,
+     "support": {
+      "10000": {
+       "isSupported": true
+      }
+     }
+    },
+    "finalUrl": "http://reddit.test:39847/r/rust?q=a%20b&x=1",
+    "title": "SITE reddit.test/r/rust?q=a%20b&x=1"
+   },
+   "controlDnrPermissionOnlyNoHostPerms": {
+    "install": {
+     "ok": true,
+     "support": {
+      "10000": {
+       "isSupported": true
+      },
+      "10001": {
+       "isSupported": true
+      }
+     }
+    },
+    "typed": {
+     "finalUrl": "http://reddit.test:39847/r/rust?q=a%20b&x=1",
+     "title": "SITE reddit.test/r/rust?q=a%20b&x=1",
+     "gate": null,
+     "originalRecovered": false
+    },
+    "linkClick": {
+     "finalUrl": "http://reddit.test:39847/r/rust?q=a%20b&x=1",
+     "title": "SITE reddit.test/r/rust?q=a%20b&x=1",
+     "gate": null
+    }
+   }
+  },
+  "decision": "WithHostAccess + <all_urls> is sufficient; the plain declarativeNetRequest permission is not requested. Control shows the redirect without host permissions: see observed.controlDnrPermissionOnlyNoHostPerms."
+ },
+ {
+  "id": "S-05",
+  "question": "_headers applied to SPA-fallback responses; effect of listing _headers in .assetsignore",
+  "status": "PENDING_LIVE_DEPLOY",
+  "observed": {
+   "assetsignoreWithoutHeaders": {
+    "/": {
+     "status": 200,
+     "hsts": "max-age=31536000; includeSubDomains",
+     "nosniff": "nosniff",
+     "xfo": "DENY",
+     "coop": "same-origin",
+     "cspStartsWith": "default-src 'self'; script-src 'self'; s",
+     "cspExact": true,
+     "cache": "public, max-age=0, must-revalidate",
+     "contentType": "text/html; charset=utf-8",
+     "bodyLooksLikeHeadersFile": false,
+     "bodyIsIndexHtml": true
+    },
+    "/insights (SPA fallback)": {
+     "status": 200,
+     "hsts": "max-age=31536000; includeSubDomains",
+     "nosniff": "nosniff",
+     "xfo": "DENY",
+     "coop": "same-origin",
+     "cspStartsWith": "default-src 'self'; script-src 'self'; s",
+     "cspExact": true,
+     "cache": "public, max-age=0, must-revalidate",
+     "contentType": "text/html; charset=utf-8",
+     "bodyLooksLikeHeadersFile": false,
+     "bodyIsIndexHtml": true
+    },
+    "/deep/link/x": {
+     "status": 200,
+     "hsts": "max-age=31536000; includeSubDomains",
+     "nosniff": "nosniff",
+     "xfo": "DENY",
+     "coop": "same-origin",
+     "cspStartsWith": "default-src 'self'; script-src 'self'; s",
+     "cspExact": true,
+     "cache": "public, max-age=0, must-revalidate",
+     "contentType": "text/html; charset=utf-8",
+     "bodyLooksLikeHeadersFile": false,
+     "bodyIsIndexHtml": true
+    },
+    "/_headers": {
+     "status": 200,
+     "hsts": "max-age=31536000; includeSubDomains",
+     "nosniff": "nosniff",
+     "xfo": "DENY",
+     "coop": "same-origin",
+     "cspStartsWith": "default-src 'self'; script-src 'self'; s",
+     "cspExact": true,
+     "cache": "public, max-age=0, must-revalidate",
+     "contentType": "text/html; charset=utf-8",
+     "bodyLooksLikeHeadersFile": false,
+     "bodyIsIndexHtml": true
+    },
+    "/assets/missing.js": {
+     "status": 200,
+     "hsts": "max-age=31536000; includeSubDomains",
+     "nosniff": "nosniff",
+     "xfo": "DENY",
+     "coop": "same-origin",
+     "cspStartsWith": "default-src 'self'; script-src 'self'; s",
+     "cspExact": true,
+     "cache": "public, max-age=31536000, immutable",
+     "contentType": "text/html; charset=utf-8",
+     "bodyLooksLikeHeadersFile": false,
+     "bodyIsIndexHtml": true
+    },
+    "/assets/index-B0MSKzS8.js": {
+     "status": 200,
+     "hsts": "max-age=31536000; includeSubDomains",
+     "nosniff": "nosniff",
+     "xfo": "DENY",
+     "coop": "same-origin",
+     "cspStartsWith": "default-src 'self'; script-src 'self'; s",
+     "cspExact": true,
+     "cache": "public, max-age=31536000, immutable",
+     "contentType": "text/javascript; charset=utf-8",
+     "bodyLooksLikeHeadersFile": false,
+     "bodyIsIndexHtml": false
+    }
+   },
+   "assetsignoreListsHeaders": {
+    "/": {
+     "status": 200,
+     "hsts": "max-age=31536000; includeSubDomains",
+     "nosniff": "nosniff",
+     "xfo": "DENY",
+     "coop": "same-origin",
+     "cspStartsWith": "default-src 'self'; script-src 'self'; s",
+     "cspExact": true,
+     "cache": "public, max-age=0, must-revalidate",
+     "contentType": "text/html; charset=utf-8",
+     "bodyLooksLikeHeadersFile": false,
+     "bodyIsIndexHtml": true
+    },
+    "/insights (SPA fallback)": {
+     "status": 200,
+     "hsts": "max-age=31536000; includeSubDomains",
+     "nosniff": "nosniff",
+     "xfo": "DENY",
+     "coop": "same-origin",
+     "cspStartsWith": "default-src 'self'; script-src 'self'; s",
+     "cspExact": true,
+     "cache": "public, max-age=0, must-revalidate",
+     "contentType": "text/html; charset=utf-8",
+     "bodyLooksLikeHeadersFile": false,
+     "bodyIsIndexHtml": true
+    },
+    "/deep/link/x": {
+     "status": 200,
+     "hsts": "max-age=31536000; includeSubDomains",
+     "nosniff": "nosniff",
+     "xfo": "DENY",
+     "coop": "same-origin",
+     "cspStartsWith": "default-src 'self'; script-src 'self'; s",
+     "cspExact": true,
+     "cache": "public, max-age=0, must-revalidate",
+     "contentType": "text/html; charset=utf-8",
+     "bodyLooksLikeHeadersFile": false,
+     "bodyIsIndexHtml": true
+    },
+    "/_headers": {
+     "status": 200,
+     "hsts": "max-age=31536000; includeSubDomains",
+     "nosniff": "nosniff",
+     "xfo": "DENY",
+     "coop": "same-origin",
+     "cspStartsWith": "default-src 'self'; script-src 'self'; s",
+     "cspExact": true,
+     "cache": "public, max-age=0, must-revalidate",
+     "contentType": "text/html; charset=utf-8",
+     "bodyLooksLikeHeadersFile": false,
+     "bodyIsIndexHtml": true
+    },
+    "/assets/missing.js": {
+     "status": 200,
+     "hsts": "max-age=31536000; includeSubDomains",
+     "nosniff": "nosniff",
+     "xfo": "DENY",
+     "coop": "same-origin",
+     "cspStartsWith": "default-src 'self'; script-src 'self'; s",
+     "cspExact": true,
+     "cache": "public, max-age=31536000, immutable",
+     "contentType": "text/html; charset=utf-8",
+     "bodyLooksLikeHeadersFile": false,
+     "bodyIsIndexHtml": true
+    },
+    "/assets/index-B0MSKzS8.js": {
+     "status": 200,
+     "hsts": "max-age=31536000; includeSubDomains",
+     "nosniff": "nosniff",
+     "xfo": "DENY",
+     "coop": "same-origin",
+     "cspStartsWith": "default-src 'self'; script-src 'self'; s",
+     "cspExact": true,
+     "cache": "public, max-age=31536000, immutable",
+     "contentType": "text/javascript; charset=utf-8",
+     "bodyLooksLikeHeadersFile": false,
+     "bodyIsIndexHtml": false
+    }
+   },
+   "liveCommand": "bash tooling/post-deploy-check.sh https://locked.innocloud.net"
+  },
+  "decision": "Local wrangler dev (workerd): _headers applied on / = true; on SPA-fallback route /insights = true; /_headers served as a public file = false; listing _headers in .assetsignore did not remove the headers locally. The same checks MUST be repeated against the live edge (PENDING_LIVE_DEPLOY)."
+ },
+ {
+  "id": "S-06",
+  "question": "alarms.create name over 1,024 bytes; persistAcrossSessions accepted",
+  "status": "PASS",
+  "observed": {
+   "chrome": "158.0.8127.88",
+   "ascii1024": {
+    "ok": true
+   },
+   "ascii1025": {
+    "ok": false,
+    "errorName": "Error",
+    "isTypeError": false,
+    "message": "Alarm name size is 1025 bytes which exceeds the limit of 1024 bytes."
+   },
+   "fourByteChars256_1024bytes": {
+    "ok": true
+   },
+   "fourByteChars257_1028bytes": {
+    "ok": false,
+    "errorName": "Error",
+    "isTypeError": false,
+    "message": "Alarm name size is 1028 bytes which exceeds the limit of 1024 bytes."
+   },
+   "persistAcrossSessionsTrue": {
+    "ok": true
+   },
+   "persistAcrossSessionsFalse": {
+    "ok": true
+   },
+   "throwsSynchronously": false,
+   "getAllShape": [
+    {
+     "nameBytes": 1024,
+     "keys": [
+      "name",
+      "persistAcrossSessions",
+      "scheduledTime"
+     ]
+    },
+    {
+     "nameBytes": 1024,
+     "keys": [
+      "name",
+      "persistAcrossSessions",
+      "scheduledTime"
+     ]
+    },
+    {
+     "nameBytes": 6,
+     "keys": [
+      "name",
+      "persistAcrossSessions",
+      "scheduledTime"
+     ]
+    },
+    {
+     "nameBytes": 7,
+     "keys": [
+      "name",
+      "persistAcrossSessions",
+      "scheduledTime"
+     ]
+    }
+   ]
+  },
+  "decision": "Limit enforced on this Chrome (158.0.8127.88): 1,024 ASCII bytes accepted, 1,025 rejected with Error; four-byte characters are counted in bytes (256 accepted: true, 257 rejected: true). The error is delivered as a rejected promise (not a synchronous throw). alarmsAdapter must await and catch. persistAcrossSessions is accepted."
+ },
+ {
+  "id": "S-07",
+  "question": "One-shot alarm with when < 30 s from now; sub-30 s periodic",
+  "status": "INFO",
+  "observed": {
+   "chrome": "158.0.8127.88",
+   "oneShots": [
+    {
+     "alarm": "t500ms",
+     "fires": [
+      {
+       "afterCreateMs": 502,
+       "lateVsScheduledMs": 2
+      }
+     ]
+    },
+    {
+     "alarm": "t2000ms",
+     "fires": [
+      {
+       "afterCreateMs": 2001,
+       "lateVsScheduledMs": 1
+      }
+     ]
+    },
+    {
+     "alarm": "d0.05min",
+     "fires": [
+      {
+       "afterCreateMs": 3003,
+       "lateVsScheduledMs": 1.695068359375
+      }
+     ]
+    }
+   ],
+   "periodicEvery6s": {
+    "fires": 3,
+    "gapsMs": [
+     6001,
+     6002
+    ]
+   }
+  },
+  "decision": "Sub-30 s one-shots fire on time on this Chrome (documented minimum is 1 s). Allowance boundary alarms alw:{setId} may therefore use the exact remaining time (clamped to >= 1 s). Periodic alarms still use >= 30 s by policy; sched:tick backstops late or missed one-shots."
+ },
+ {
+  "id": "S-08",
+  "question": "Hub CSP style-src 'self' (no unsafe-inline) with React 19 + Tailwind v4 production build",
+  "status": "PASS",
+  "observed": {
+   "csp": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests",
+   "violations": [],
+   "tailwindPadding": "16px",
+   "reactStyleProp": {
+    "width": "40px",
+    "background": "rgb(1, 2, 3)",
+    "hasStyleAttribute": true
+   },
+   "cssomWidth": "55px",
+   "svgAttrWidth": 40,
+   "keyframeAnimationRunning": 1,
+   "consoleErrors": []
+  },
+  "decision": "style-src 'self' works: Tailwind v4 output, CSSOM writes, SVG presentation attributes, keyframe animation and even React's client-rendered style prop apply with zero violations. The no-inline-style lint rule stays as a defensive rule (SSR/hydration or setAttribute('style') would be blocked)."
+ },
+ {
+  "id": "S-09",
+  "question": "SW cold-start reconcile time with 500 hosts (pack, hash, diff, apply)",
+  "status": "PASS",
+  "observed": {
+   "chrome": "158.0.8127.88",
+   "coldRestartsObserved": 10,
+   "cyclesRequested": 10,
+   "hosts": 500,
+   "dnrRules": {
+    "count": 162,
+    "maxRegexSourceChars": 154,
+    "unsupported": []
+   },
+   "firstApplyMs": [
+    67.6
+   ],
+   "noopWakeMsSinceSwStart": [
+    9,
+    10.3,
+    11.2,
+    9.4,
+    9.2,
+    11.5,
+    9.1,
+    9.3,
+    8.8
+   ],
+   "noopP50": 9.3,
+   "noopP95": 11.5,
+   "detail": [
+    {
+     "applyMs": 59.5,
+     "compileMs": 1,
+     "hosts": 500,
+     "mode": "applied",
+     "msSinceSwStart": 67.6,
+     "readMs": 0.6,
+     "rules": 162
+    },
+    {
+     "applyMs": 1.2,
+     "compileMs": 0.8,
+     "hosts": 500,
+     "mode": "noop",
+     "msSinceSwStart": 9,
+     "readMs": 0.9,
+     "rules": 162
+    },
+    {
+     "applyMs": 1.8,
+     "compileMs": 1,
+     "hosts": 500,
+     "mode": "noop",
+     "msSinceSwStart": 10.3,
+     "readMs": 1,
+     "rules": 162
+    },
+    {
+     "applyMs": 1.2,
+     "compileMs": 3.7,
+     "hosts": 500,
+     "mode": "noop",
+     "msSinceSwStart": 11.2,
+     "readMs": 0.4,
+     "rules": 162
+    },
+    {
+     "applyMs": 1.1,
+     "compileMs": 0.7,
+     "hosts": 500,
+     "mode": "noop",
+     "msSinceSwStart": 9.4,
+     "readMs": 0.8,
+     "rules": 162
+    },
+    {
+     "applyMs": 1.1,
+     "compileMs": 0.5,
+     "hosts": 500,
+     "mode": "noop",
+     "msSinceSwStart": 9.2,
+     "readMs": 0.7,
+     "rules": 162
+    },
+    {
+     "applyMs": 1.2,
+     "compileMs": 1,
+     "hosts": 500,
+     "mode": "noop",
+     "msSinceSwStart": 11.5,
+     "readMs": 1.1,
+     "rules": 162
+    },
+    {
+     "applyMs": 1,
+     "compileMs": 0.7,
+     "hosts": 500,
+     "mode": "noop",
+     "msSinceSwStart": 9.1,
+     "readMs": 0.4,
+     "rules": 162
+    },
+    {
+     "applyMs": 1.1,
+     "compileMs": 0.6,
+     "hosts": 500,
+     "mode": "noop",
+     "msSinceSwStart": 9.3,
+     "readMs": 0.7,
+     "rules": 162
+    },
+    {
+     "applyMs": 1.1,
+     "compileMs": 0.7,
+     "hosts": 500,
+     "mode": "noop",
+     "msSinceSwStart": 8.8,
+     "readMs": 0.7,
+     "rules": 162
+    }
+   ]
+  },
+  "decision": "Cold wake + reconcile (no-op diff) finishes within the 50 ms budget at 500 hosts on this machine; matcher snapshot caching in storage.session stays an optimization, not a requirement. Re-measured on CI hardware in S3 (I-SW-01)."
+ }
+]

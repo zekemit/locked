@@ -1,0 +1,5 @@
+@import "tailwindcss";
+@import "../../../../packages/core/tokens/tokens.css";
+body { background: var(--bg-canvas); color: var(--text-primary); font-family: var(--font-sans); }
+@keyframes breathe { from { transform: scale(1); } to { transform: scale(1.02); } }
+.ring { animation: breathe var(--dur-breathe) var(--ease-in-out) infinite alternate; }

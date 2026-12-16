@@ -1,0 +1,191 @@
+[
+  {
+    "id": "S-08",
+    "question": "Hub CSP style-src 'self' (no unsafe-inline) with React 19 + Tailwind v4 production build",
+    "status": "PASS",
+    "observed": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests",
+      "violations": [],
+      "tailwindPadding": "16px",
+      "reactStyleProp": {
+        "width": "40px",
+        "background": "rgb(1, 2, 3)",
+        "hasStyleAttribute": true
+      },
+      "cssomWidth": "55px",
+      "svgAttrWidth": 40,
+      "keyframeAnimationRunning": 1,
+      "consoleErrors": []
+    },
+    "decision": "style-src 'self' works: Tailwind v4 output, CSSOM writes, SVG presentation attributes, keyframe animation and even React's client-rendered style prop apply with zero violations. The no-inline-style lint rule stays as a defensive rule (SSR/hydration or setAttribute('style') would be blocked)."
+  },
+  {
+    "id": "S-05",
+    "question": "_headers applied to SPA-fallback responses; effect of listing _headers in .assetsignore",
+    "status": "PENDING_LIVE_DEPLOY",
+    "observed": {
+      "assetsignoreWithoutHeaders": {
+        "/": {
+          "status": 200,
+          "hsts": "max-age=31536000; includeSubDomains",
+          "nosniff": "nosniff",
+          "xfo": "DENY",
+          "coop": "same-origin",
+          "cspStartsWith": "default-src 'self'; script-src 'self'; s",
+          "cspExact": true,
+          "cache": "public, max-age=0, must-revalidate",
+          "contentType": "text/html; charset=utf-8",
+          "bodyLooksLikeHeadersFile": false,
+          "bodyIsIndexHtml": true
+        },
+        "/insights (SPA fallback)": {
+          "status": 200,
+          "hsts": "max-age=31536000; includeSubDomains",
+          "nosniff": "nosniff",
+          "xfo": "DENY",
+          "coop": "same-origin",
+          "cspStartsWith": "default-src 'self'; script-src 'self'; s",
+          "cspExact": true,
+          "cache": "public, max-age=0, must-revalidate",
+          "contentType": "text/html; charset=utf-8",
+          "bodyLooksLikeHeadersFile": false,
+          "bodyIsIndexHtml": true
+        },
+        "/deep/link/x": {
+          "status": 200,
+          "hsts": "max-age=31536000; includeSubDomains",
+          "nosniff": "nosniff",
+          "xfo": "DENY",
+          "coop": "same-origin",
+          "cspStartsWith": "default-src 'self'; script-src 'self'; s",
+          "cspExact": true,
+          "cache": "public, max-age=0, must-revalidate",
+          "contentType": "text/html; charset=utf-8",
+          "bodyLooksLikeHeadersFile": false,
+          "bodyIsIndexHtml": true
+        },
+        "/_headers": {
+          "status": 200,
+          "hsts": "max-age=31536000; includeSubDomains",
+          "nosniff": "nosniff",
+          "xfo": "DENY",
+          "coop": "same-origin",
+          "cspStartsWith": "default-src 'self'; script-src 'self'; s",
+          "cspExact": true,
+          "cache": "public, max-age=0, must-revalidate",
+          "contentType": "text/html; charset=utf-8",
+          "bodyLooksLikeHeadersFile": false,
+          "bodyIsIndexHtml": true
+        },
+        "/assets/missing.js": {
+          "status": 200,
+          "hsts": "max-age=31536000; includeSubDomains",
+          "nosniff": "nosniff",
+          "xfo": "DENY",
+          "coop": "same-origin",
+          "cspStartsWith": "default-src 'self'; script-src 'self'; s",
+          "cspExact": true,
+          "cache": "public, max-age=31536000, immutable",
+          "contentType": "text/html; charset=utf-8",
+          "bodyLooksLikeHeadersFile": false,
+          "bodyIsIndexHtml": true
+        },
+        "/assets/index-B0MSKzS8.js": {
+          "status": 200,
+          "hsts": "max-age=31536000; includeSubDomains",
+          "nosniff": "nosniff",
+          "xfo": "DENY",
+          "coop": "same-origin",
+          "cspStartsWith": "default-src 'self'; script-src 'self'; s",
+          "cspExact": true,
+          "cache": "public, max-age=31536000, immutable",
+          "contentType": "text/javascript; charset=utf-8",
+          "bodyLooksLikeHeadersFile": false,
+          "bodyIsIndexHtml": false
+        }
+      },
+      "assetsignoreListsHeaders": {
+        "/": {
+          "status": 200,
+          "hsts": "max-age=31536000; includeSubDomains",
+          "nosniff": "nosniff",
+          "xfo": "DENY",
+          "coop": "same-origin",
+          "cspStartsWith": "default-src 'self'; script-src 'self'; s",
+          "cspExact": true,
+          "cache": "public, max-age=0, must-revalidate",
+          "contentType": "text/html; charset=utf-8",
+          "bodyLooksLikeHeadersFile": false,
+          "bodyIsIndexHtml": true
+        },
+        "/insights (SPA fallback)": {
+          "status": 200,
+          "hsts": "max-age=31536000; includeSubDomains",
+          "nosniff": "nosniff",
+          "xfo": "DENY",
+          "coop": "same-origin",
+          "cspStartsWith": "default-src 'self'; script-src 'self'; s",
+          "cspExact": true,
+          "cache": "public, max-age=0, must-revalidate",
+          "contentType": "text/html; charset=utf-8",
+          "bodyLooksLikeHeadersFile": false,
+          "bodyIsIndexHtml": true
+        },
+        "/deep/link/x": {
+          "status": 200,
+          "hsts": "max-age=31536000; includeSubDomains",
+          "nosniff": "nosniff",
+          "xfo": "DENY",
+          "coop": "same-origin",
+          "cspStartsWith": "default-src 'self'; script-src 'self'; s",
+          "cspExact": true,
+          "cache": "public, max-age=0, must-revalidate",
+          "contentType": "text/html; charset=utf-8",
+          "bodyLooksLikeHeadersFile": false,
+          "bodyIsIndexHtml": true
+        },
+        "/_headers": {
+          "status": 200,
+          "hsts": "max-age=31536000; includeSubDomains",
+          "nosniff": "nosniff",
+          "xfo": "DENY",
+          "coop": "same-origin",
+          "cspStartsWith": "default-src 'self'; script-src 'self'; s",
+          "cspExact": true,
+          "cache": "public, max-age=0, must-revalidate",
+          "contentType": "text/html; charset=utf-8",
+          "bodyLooksLikeHeadersFile": false,
+          "bodyIsIndexHtml": true
+        },
+        "/assets/missing.js": {
+          "status": 200,
+          "hsts": "max-age=31536000; includeSubDomains",
+          "nosniff": "nosniff",
+          "xfo": "DENY",
+          "coop": "same-origin",
+          "cspStartsWith": "default-src 'self'; script-src 'self'; s",
+          "cspExact": true,
+          "cache": "public, max-age=31536000, immutable",
+          "contentType": "text/html; charset=utf-8",
+          "bodyLooksLikeHeadersFile": false,
+          "bodyIsIndexHtml": true
+        },
+        "/assets/index-B0MSKzS8.js": {
+          "status": 200,
+          "hsts": "max-age=31536000; includeSubDomains",
+          "nosniff": "nosniff",
+          "xfo": "DENY",
+          "coop": "same-origin",
+          "cspStartsWith": "default-src 'self'; script-src 'self'; s",
+          "cspExact": true,
+          "cache": "public, max-age=31536000, immutable",
+          "contentType": "text/javascript; charset=utf-8",
+          "bodyLooksLikeHeadersFile": false,
+          "bodyIsIndexHtml": false
+        }
+      },
+      "liveCommand": "bash tooling/post-deploy-check.sh https://locked.innocloud.net"
+    },
+    "decision": "Local wrangler dev (workerd): _headers applied on / = true; on SPA-fallback route /insights = true; /_headers served as a public file = false; listing _headers in .assetsignore did not remove the headers locally. The same checks MUST be repeated against the live edge (PENDING_LIVE_DEPLOY)."
+  }
+]

@@ -1,0 +1,29 @@
+{
+  "name": "locked",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "typecheck": "pnpm -r --if-present typecheck",
+    "lint": "eslint .",
+    "lint:css": "stylelint \"**/*.css\"",
+    "test": "vitest run",
+    "audit:tokens": "tsx tooling/contrast-check.ts && tsx tooling/tokens-parity.ts",
+    "build": "pnpm -r --if-present build",
+    "spikes": "pnpm --filter @locked/e2e spikes",
+    "check": "pnpm typecheck && pnpm lint && pnpm lint:css && pnpm test && pnpm audit:tokens"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "eslint": "10.17.0",
+    "stylelint": "18.2.0",
+    "tsx": "4.23.16",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.76.0",
+    "vitest": "5.1.2"
+  }
+}

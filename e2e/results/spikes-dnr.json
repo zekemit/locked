@@ -1,0 +1,219 @@
+[
+  {
+    "id": "S-01",
+    "question": "DNR redirect via regexSubstitution to chrome-extension://<id>/blocked.html#\\0",
+    "status": "PASS",
+    "observed": {
+      "chrome": "158.0.8127.88",
+      "install": {
+        "ok": true,
+        "support": {
+          "10000": {
+            "isSupported": true
+          },
+          "10001": {
+            "isSupported": true
+          }
+        }
+      },
+      "typedNavigation": {
+        "finalUrl": "chrome-extension://fcfepbbdnpkjgpdkdgbbfodbhjckollg/blocked.html#http://reddit.test:39847/r/rust?q=a%20b&x=1",
+        "title": "gate",
+        "gate": {
+          "ok": "1",
+          "css": "1",
+          "font": "true",
+          "domain": "http://reddit.test:39847/r/rust?q=a%20b&x=1"
+        },
+        "originalRecovered": true
+      },
+      "originalRecoveredExactly": true,
+      "fragmentAndUnicodeCase": {
+        "finalUrl": "chrome-extension://fcfepbbdnpkjgpdkdgbbfodbhjckollg/blocked.html#http://reddit.test:39847/p%C3%A4th/%E2%9C%93?k=v&k=w#frag",
+        "title": "gate"
+      },
+      "prefixOnlyRegexSemantics": {
+        "finalUrl": "chrome-extension://fcfepbbdnpkjgpdkdgbbfodbhjckollg/blocked.html#http://prefix.test:39847/p/q?z=1",
+        "title": "gate"
+      },
+      "userinfoBypass": {
+        "f1PlainForm": {
+          "finalUrl": "http://evil.example@f1.test:39847/x",
+          "title": "SITE f1.test/x"
+        },
+        "f2UserinfoForm": {
+          "finalUrl": "chrome-extension://fcfepbbdnpkjgpdkdgbbfodbhjckollg/blocked.html#http://evil.example:pw@f2.test:39847/x",
+          "title": "gate"
+        },
+        "f2Plain": {
+          "finalUrl": "chrome-extension://fcfepbbdnpkjgpdkdgbbfodbhjckollg/blocked.html#http://f2.test:39847/x",
+          "title": "gate"
+        }
+      },
+      "originalUrl": "http://reddit.test:39847/r/rust?q=a%20b&x=1"
+    },
+    "decision": "regexSubstitution to an extension URL works in Chrome stable. Both a whole-URL regex and a prefix-only regex yield the full original URL in the hash (only the matched prefix is replaced; the unmatched remainder is appended), so rules use the shorter prefix form ending at a boundary. Query, fragment and percent-encoding are preserved byte for byte. A URL with embedded credentials (http://user@host/) slips past the plain prefix form but is caught by the userinfo-aware form, which is therefore the production form."
+  },
+  {
+    "id": "S-02",
+    "question": "web_accessible_resources = blocked.html only is sufficient",
+    "status": "PASS",
+    "observed": {
+      "primary": {
+        "linkClick": {
+          "finalUrl": "chrome-extension://fcfepbbdnpkjgpdkdgbbfodbhjckollg/blocked.html#http://reddit.test:39847/r/rust?q=a%20b&x=1",
+          "title": "gate",
+          "gate": {
+            "ok": "1",
+            "css": "1",
+            "font": "true",
+            "domain": "http://reddit.test:39847/r/rust?q=a%20b&x=1"
+          }
+        },
+        "windowOpen": {
+          "finalUrl": "chrome-extension://fcfepbbdnpkjgpdkdgbbfodbhjckollg/blocked.html#http://reddit.test:39847/open",
+          "title": "gate"
+        },
+        "typed": {
+          "ok": "1",
+          "css": "1",
+          "font": "true",
+          "domain": "http://reddit.test:39847/r/rust?q=a%20b&x=1"
+        },
+        "webProbe": {
+          "blocked.html": "status 200",
+          "options.html": "blocked: Failed to fetch",
+          "gate.js": "blocked: Failed to fetch",
+          "manifest.json": "blocked: Failed to fetch"
+        }
+      },
+      "controlWithoutWar": {
+        "typed": {
+          "finalUrl": "chrome-extension://dpiakhjghkneiglnhniekoeficobdlio/blocked.html#http://reddit.test:39847/r/rust?q=a%20b&x=1",
+          "title": "gate",
+          "gate": {
+            "ok": "1",
+            "css": "1",
+            "font": "true",
+            "domain": "http://reddit.test:39847/r/rust?q=a%20b&x=1"
+          },
+          "originalRecovered": true
+        },
+        "linkClick": {
+          "finalUrl": "chrome-error://chromewebdata/",
+          "title": "chrome-extension://dpiakhjghkneiglnhniekoeficobdlio/blocked.html#http://reddit.test:39847/r/rust?q=a%20b&x=1",
+          "gate": null
+        },
+        "windowOpen": {
+          "finalUrl": "chrome-error://chromewebdata/",
+          "title": "chrome-extension://dpiakhjghkneiglnhniekoeficobdlio/blocked.html#http://reddit.test:39847/open"
+        },
+        "webProbe": {
+          "blocked.html": "blocked: Failed to fetch",
+          "options.html": "blocked: Failed to fetch",
+          "gate.js": "blocked: Failed to fetch",
+          "manifest.json": "blocked: Failed to fetch"
+        }
+      }
+    },
+    "decision": "Only blocked.html is listed. Gate script, stylesheet and font load from the page itself. options.html is not fetchable by web pages. Note blocked.html itself is fetchable by any site (accepted fingerprint of one file)."
+  },
+  {
+    "id": "S-03",
+    "question": "use_dynamic_url compatibility with regexSubstitution redirect",
+    "status": "INFO",
+    "observed": {
+      "redirectedToGate": true,
+      "typed": {
+        "finalUrl": "chrome-extension://lnmnacdenadkakacdhdbiebkencbomdk/blocked.html#http://reddit.test:39847/r/rust?q=a%20b&x=1",
+        "title": "gate",
+        "gate": {
+          "ok": "1",
+          "css": "1",
+          "font": "true",
+          "domain": "http://reddit.test:39847/r/rust?q=a%20b&x=1"
+        },
+        "originalRecovered": true
+      },
+      "linkClick": {
+        "finalUrl": "chrome-extension://lnmnacdenadkakacdhdbiebkencbomdk/blocked.html#http://reddit.test:39847/r/rust?q=a%20b&x=1",
+        "title": "gate",
+        "gate": {
+          "ok": "1",
+          "css": "1",
+          "font": "true",
+          "domain": "http://reddit.test:39847/r/rust?q=a%20b&x=1"
+        }
+      },
+      "install": {
+        "ok": true,
+        "support": {
+          "10000": {
+            "isSupported": true
+          },
+          "10001": {
+            "isSupported": true
+          }
+        }
+      },
+      "webProbeStaticUrl": {
+        "blocked.html": "blocked: Failed to fetch",
+        "options.html": "blocked: Failed to fetch",
+        "gate.js": "blocked: Failed to fetch",
+        "manifest.json": "blocked: Failed to fetch"
+      },
+      "webProbeControlWithoutDynamicUrl": {
+        "blocked.html": "status 200",
+        "options.html": "blocked: Failed to fetch",
+        "gate.js": "blocked: Failed to fetch",
+        "manifest.json": "blocked: Failed to fetch"
+      }
+    },
+    "decision": "use_dynamic_url keeps the DNR redirect working AND stops web pages fetching the static blocked.html URL (fingerprint closed). Candidate to adopt; production adoption waits for the S3 restart/update test (dynamic ids rotate on browser restart and extension reload)."
+  },
+  {
+    "id": "S-04",
+    "question": "declarativeNetRequestWithHostAccess alone supports redirect and allow",
+    "status": "PASS",
+    "observed": {
+      "primaryRedirect": "chrome-extension://fcfepbbdnpkjgpdkdgbbfodbhjckollg/blocked.html#http://reddit.test:39847/r/rust?q=a%20b&x=1",
+      "primaryAllowOverRedirect": {
+        "install": {
+          "ok": true,
+          "support": {
+            "10000": {
+              "isSupported": true
+            }
+          }
+        },
+        "finalUrl": "http://reddit.test:39847/r/rust?q=a%20b&x=1",
+        "title": "SITE reddit.test/r/rust?q=a%20b&x=1"
+      },
+      "controlDnrPermissionOnlyNoHostPerms": {
+        "install": {
+          "ok": true,
+          "support": {
+            "10000": {
+              "isSupported": true
+            },
+            "10001": {
+              "isSupported": true
+            }
+          }
+        },
+        "typed": {
+          "finalUrl": "http://reddit.test:39847/r/rust?q=a%20b&x=1",
+          "title": "SITE reddit.test/r/rust?q=a%20b&x=1",
+          "gate": null,
+          "originalRecovered": false
+        },
+        "linkClick": {
+          "finalUrl": "http://reddit.test:39847/r/rust?q=a%20b&x=1",
+          "title": "SITE reddit.test/r/rust?q=a%20b&x=1",
+          "gate": null
+        }
+      }
+    },
+    "decision": "WithHostAccess + <all_urls> is sufficient; the plain declarativeNetRequest permission is not requested. Control shows the redirect without host permissions: see observed.controlDnrPermissionOnlyNoHostPerms."
+  }
+]

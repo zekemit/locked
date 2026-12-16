@@ -1,0 +1,25 @@
+{
+  "name": "@locked/e2e",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "spikes": "tsx spikes/run-all.ts",
+    "spikes:dnr": "tsx spikes/run-all.ts dnr",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.3.5",
+    "@types/chrome": "0.3.10",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "geist": "1.10.0",
+    "playwright-core": "1.66.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tailwindcss": "4.3.5",
+    "vite": "8.4.4",
+    "wrangler": "4.174.0"
+  }
+}

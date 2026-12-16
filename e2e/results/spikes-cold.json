@@ -1,0 +1,127 @@
+[
+  {
+    "id": "S-09",
+    "question": "SW cold-start reconcile time with 500 hosts (pack, hash, diff, apply)",
+    "status": "PASS",
+    "observed": {
+      "chrome": "158.0.8127.88",
+      "coldRestartsObserved": 10,
+      "cyclesRequested": 10,
+      "hosts": 500,
+      "dnrRules": {
+        "count": 162,
+        "maxRegexSourceChars": 154,
+        "unsupported": []
+      },
+      "firstApplyMs": [
+        67.6
+      ],
+      "noopWakeMsSinceSwStart": [
+        9,
+        10.3,
+        11.2,
+        9.4,
+        9.2,
+        11.5,
+        9.1,
+        9.3,
+        8.8
+      ],
+      "noopP50": 9.3,
+      "noopP95": 11.5,
+      "detail": [
+        {
+          "applyMs": 59.5,
+          "compileMs": 1,
+          "hosts": 500,
+          "mode": "applied",
+          "msSinceSwStart": 67.6,
+          "readMs": 0.6,
+          "rules": 162
+        },
+        {
+          "applyMs": 1.2,
+          "compileMs": 0.8,
+          "hosts": 500,
+          "mode": "noop",
+          "msSinceSwStart": 9,
+          "readMs": 0.9,
+          "rules": 162
+        },
+        {
+          "applyMs": 1.8,
+          "compileMs": 1,
+          "hosts": 500,
+          "mode": "noop",
+          "msSinceSwStart": 10.3,
+          "readMs": 1,
+          "rules": 162
+        },
+        {
+          "applyMs": 1.2,
+          "compileMs": 3.7,
+          "hosts": 500,
+          "mode": "noop",
+          "msSinceSwStart": 11.2,
+          "readMs": 0.4,
+          "rules": 162
+        },
+        {
+          "applyMs": 1.1,
+          "compileMs": 0.7,
+          "hosts": 500,
+          "mode": "noop",
+          "msSinceSwStart": 9.4,
+          "readMs": 0.8,
+          "rules": 162
+        },
+        {
+          "applyMs": 1.1,
+          "compileMs": 0.5,
+          "hosts": 500,
+          "mode": "noop",
+          "msSinceSwStart": 9.2,
+          "readMs": 0.7,
+          "rules": 162
+        },
+        {
+          "applyMs": 1.2,
+          "compileMs": 1,
+          "hosts": 500,
+          "mode": "noop",
+          "msSinceSwStart": 11.5,
+          "readMs": 1.1,
+          "rules": 162
+        },
+        {
+          "applyMs": 1,
+          "compileMs": 0.7,
+          "hosts": 500,
+          "mode": "noop",
+          "msSinceSwStart": 9.1,
+          "readMs": 0.4,
+          "rules": 162
+        },
+        {
+          "applyMs": 1.1,
+          "compileMs": 0.6,
+          "hosts": 500,
+          "mode": "noop",
+          "msSinceSwStart": 9.3,
+          "readMs": 0.7,
+          "rules": 162
+        },
+        {
+          "applyMs": 1.1,
+          "compileMs": 0.7,
+          "hosts": 500,
+          "mode": "noop",
+          "msSinceSwStart": 8.8,
+          "readMs": 0.7,
+          "rules": 162
+        }
+      ]
+    },
+    "decision": "Cold wake + reconcile (no-op diff) finishes within the 50 ms budget at 500 hosts on this machine; matcher snapshot caching in storage.session stays an optimization, not a requirement. Re-measured on CI hardware in S3 (I-SW-01)."
+  }
+]

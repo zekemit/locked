@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.output/
+.wxt/
+.wrangler/
+*.tsbuildinfo
+coverage/
+.env
+.env.*
+!.env.example
+.dev.vars
+e2e/.profiles/
+e2e/results/*.tmp
+.DS_Store
