@@ -1,3 +1,14 @@
 export const CORE_VERSION = '0.0.0';
 export * from './tokens/color.ts';
 export * from './tokens/contrastPairs.ts';
+export * from './errors.ts';
+export * from './schemas.ts';
+export * from './types.ts';
+export * from './presets.ts';
+export * from './url/normalize.ts';
+export * from './url/parsePattern.ts';
+export * from './url/hostGuard.ts';
+export * from './url/explain.ts';
+export * from './match/primitives.ts';
+export * from './match/compileMatcher.ts';
+export * from './match/evaluateUrl.ts';

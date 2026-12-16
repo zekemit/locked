@@ -15,11 +15,13 @@
     "audit:tokens": "tsx tooling/contrast-check.ts && tsx tooling/tokens-parity.ts",
     "build": "pnpm -r --if-present build",
     "spikes": "pnpm --filter @locked/e2e spikes",
-    "check": "pnpm typecheck && pnpm lint && pnpm lint:css && pnpm test && pnpm audit:tokens"
+    "check": "pnpm typecheck && pnpm lint && pnpm lint:css && pnpm test && pnpm audit:tokens",
+    "gen:psl": "tsx tooling/gen-psl-guard.ts"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
     "eslint": "10.17.0",
+    "psl": "1.15.0",
     "stylelint": "18.2.0",
     "tsx": "4.23.16",
     "typescript": "6.0.3",
