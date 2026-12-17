@@ -325,6 +325,9 @@ describe('V-ONB-01 first-run onboarding', () => {
       await until(async () => (await snapshot(ext)).sets.length === 1, { label: 'preset applied' });
       expect((await snapshot(ext)).sets[0].rules).toBeGreaterThan(5);
 
+      // Regression (found on a slow CI runner): once the preset lands, the welcome page must stay put until the person finishes.
+      await page.waitForTimeout(1500);
+      await expect(page.locator('[data-testid=options]').getAttribute('data-page')).resolves.toBe('welcome');
       await page.locator('[data-testid=finish]').click();
       await until(() => page.url().endsWith('#/overview'), { label: 'finished' });
       expect((await snapshot(ext)).prefs.onboardingDone).toBe(true);

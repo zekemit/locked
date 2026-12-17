@@ -39,8 +39,16 @@ export function Options() {
   useTheme(snap?.prefs.theme);
   const route = parseRoute(hash);
   const firstRun = snap !== null && loaded && data.sets.length === 0 && !snap.prefs.onboardingDone;
-  const page = hash === '' && firstRun ? 'welcome' : route.page;
-  const done = useCallback(() => reload(), [reload]);
+  // Welcome stays until the person finishes: applying a preset adds a set, which must not pull the page out from under them.
+  const [welcoming, setWelcoming] = useState(false);
+  useEffect(() => {
+    if (firstRun) setWelcoming(true);
+  }, [firstRun]);
+  const page = hash === '' && (firstRun || welcoming) ? 'welcome' : route.page;
+  const done = useCallback(() => {
+    setWelcoming(false);
+    reload();
+  }, [reload]);
 
   useEffect(() => {
     document.title = page === 'welcome' ? 'Welcome to Locked' : page === 'propose' ? 'Add a preset · Locked' : `${NAV.find((n) => n.to === page)?.label ?? 'Locked'} · Locked`;
