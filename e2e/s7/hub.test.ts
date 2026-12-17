@@ -79,7 +79,7 @@ describe('hub presets row', () => {
       await page.waitForSelector('[data-testid=detection][data-state=installed]');
       const opened = ext.context.waitForEvent('page', { predicate: (p) => p.url().includes('options.html') || p.url() === '' || p.url() === 'about:blank' });
       await page.click('[data-testid=add-social-detox]');
-      await expect(page.locator('[data-testid=status-social-detox]').innerText()).resolves.toBe('Waiting for confirmation in the extension.');
+      await expect.poll(() => page.locator('[data-testid=status-social-detox]').innerText(), { timeout: 8000 }).toBe('Waiting for confirmation in the extension.');
       const ext1 = await opened;
       await ext1.waitForSelector('[data-testid=propose][data-state=confirm]');
       expect(await page.locator('body').innerText()).not.toMatch(/success|added!|is on\b/i);
