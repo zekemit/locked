@@ -1,5 +1,5 @@
 import { fail, ok, type Result } from '../errors.ts';
-import { OVERRIDE_CATEGORIES } from '../schemas.ts';
+import { OVERRIDE_CATEGORIES } from './categories.ts';
 import type { ActiveOverride, BlockSet, OverrideCategory, OverrideLog } from '../types.ts';
 
 export const ALLOWED_DURATIONS_MIN = [5, 15, 30] as const;
@@ -73,7 +73,7 @@ export function validateReason(reason: string, minLength: number): Result<string
 export function validateDuration(durationMin: number, sets: readonly BlockSet[]): Result<number> {
   if (!(ALLOWED_DURATIONS_MIN as readonly number[]).includes(durationMin)) return fail('DURATION_NOT_ALLOWED', 'Choose 5, 15 or 30 minutes.');
   const max = friction(sets).maxDurationMin;
-  if (durationMin > max) return fail('DURATION_NOT_ALLOWED', `This block allows at most ${max} minutes.`);
+  if (durationMin > max) return fail('DURATION_NOT_ALLOWED', `This block allows at most ${max} minutes. Choose a shorter time.`);
   return ok(durationMin);
 }
 
@@ -123,7 +123,7 @@ export function requestOverride(req: OverrideRequest): Result<OverrideOutcome> {
   const f = friction(req.sets);
   if (req.gate === null) return fail('COOLING_OFF_ACTIVE', 'Wait for the countdown on the block page, then try again.');
   const cooling = checkCooling(req.gate, req.now, f.coolingOffSec);
-  if (cooling.status === 'restart') return fail('COOLING_OFF_ACTIVE', 'Your clock moved backwards, so the countdown started over.');
+  if (cooling.status === 'restart') return fail('COOLING_OFF_ACTIVE', 'Your clock moved backwards, so the countdown started over. Wait for it to finish, then try again.');
   if (cooling.status === 'cooling') return fail('COOLING_OFF_ACTIVE', `Wait ${Math.ceil(cooling.remainingMs / 1000)} more seconds.`);
 
   const category = validateCategory(req.category);

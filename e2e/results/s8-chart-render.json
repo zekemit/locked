@@ -1,0 +1,7 @@
+{
+  "switches": 6,
+  "renderWorkMedianMs": 7.9,
+  "renderWorkMaxMs": 12,
+  "wholeTaskMedianMs": 19.8,
+  "note": "90-day range switch on the dashboard, headless Chrome, CDP Performance metrics"
+}

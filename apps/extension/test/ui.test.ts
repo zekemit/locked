@@ -3,11 +3,13 @@ import { describe, expect, it } from 'vitest';
 import type { Snapshot } from '../src/ui/data.ts';
 import { toCsv } from '../src/ui/options/Journal.tsx';
 import { parseRoute } from '../src/ui/options/Options.tsx';
+import { offerFor } from '../src/engine/offer.ts';
 import { derivePopupState } from '../src/ui/popup/popupState.ts';
 import { MIN_SYNC_WRITE_GAP_MS } from '../src/engine/syncMirror.ts';
 import { makeFake, SENDER, SET } from './fakes.ts';
 
 const OWN = 'chrome-extension://abc/';
+const tabOf = (url: string): Snapshot['tab'] => ({ blocked: false, reason: 'no_match', ...(offerFor(url) ? { offer: offerFor(url)! } : {}) });
 const snap = (over: Partial<Snapshot> = {}): Snapshot => ({
   now: 1,
   readOnly: false,
@@ -33,16 +35,23 @@ describe('V-STA-01 popup state derivation (pure)', () => {
   it('shows loading until the engine answers', () => {
     expect(derivePopupState('https://example.com/', OWN, null)).toEqual({ kind: 'loading' });
   });
-  it('a normal site is ready and the target drops www', () => {
-    expect(derivePopupState('https://www.example.com/a', OWN, snap())).toMatchObject({ kind: 'ready', host: 'www.example.com', target: 'example.com', exactHost: false, caption: 'subdomains' });
+  it('a normal site is ready and the target drops www (the worker decides the offer)', () => {
+    expect(offerFor('https://www.example.com/a')).toEqual({ kind: 'ready', host: 'www.example.com', target: 'example.com', exactHost: false, caption: 'subdomains' });
+    expect(derivePopupState('https://www.example.com/a', OWN, snap({ tab: tabOf('https://www.example.com/a') }))).toMatchObject({ kind: 'ready', host: 'www.example.com', target: 'example.com', exactHost: false, caption: 'subdomains' });
   });
   it('an IP address or localhost is blocked as that exact address only', () => {
-    expect(derivePopupState('http://192.168.1.5:3000/', OWN, snap())).toMatchObject({ kind: 'ready', caption: 'exact' });
-    expect(derivePopupState('http://localhost:5173/', OWN, snap())).toMatchObject({ kind: 'ready', caption: 'exact' });
+    expect(offerFor('http://192.168.1.5:3000/')).toMatchObject({ kind: 'ready', caption: 'exact' });
+    expect(offerFor('http://localhost:5173/')).toMatchObject({ kind: 'ready', caption: 'exact' });
   });
   it('a protected ancestor offers the exact host (D20) while an unblockable page is protected', () => {
-    expect(derivePopupState('https://www.google.com/search', OWN, snap())).toMatchObject({ kind: 'ready', target: 'www.google.com', exactHost: true });
+    expect(offerFor('https://www.google.com/search')).toMatchObject({ kind: 'ready', target: 'www.google.com', exactHost: true });
     expect(derivePopupState('https://chrome.google.com/webstore', OWN, snap({ tab: { blocked: false, reason: 'protected' } }))).toMatchObject({ kind: 'protected' });
+    expect(offerFor('http://intranet/')).toMatchObject({ kind: 'unblockable' });
+  });
+  it('non-web URLs have no offer, and a snapshot with no offer degrades to a plain message, never a guess', () => {
+    expect(offerFor('chrome://extensions')).toBeUndefined();
+    expect(offerFor('not a url')).toBeUndefined();
+    expect(derivePopupState('https://example.com/', OWN, snap())).toMatchObject({ kind: 'unblockable' });
   });
   it('blocked and overridden come from the engine decision', () => {
     expect(derivePopupState('https://news.test/', OWN, snap({ tab: { blocked: true, scope: 'news.test' } }))).toMatchObject({ kind: 'blocked' });

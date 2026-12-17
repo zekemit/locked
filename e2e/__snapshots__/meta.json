@@ -1,0 +1,5 @@
+{
+  "fingerprint": "linux-chrome-158",
+  "chrome": "158.0.8127.88",
+  "note": "Baselines are renderer-specific. A different platform or Chrome major version compares stability only; regenerate with UPDATE_SNAPSHOTS=1 pnpm test:e2e."
+}

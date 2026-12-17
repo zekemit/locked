@@ -1,3 +1,8 @@
-@import "tailwindcss";
+/* Tailwind supplies only its reset (preflight) and theme layers. Every Locked class is unlayered, so it always wins. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
 @import "@locked/core/tokens.css";
 @import "@locked/core/fonts.css";
+@import "@locked/ui/base.css";
+@import "./hub.css";

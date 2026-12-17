@@ -6,6 +6,8 @@ import { chromePath } from './chrome.ts';
 
 /** `wxt build --mode test` output (test hooks included) and `wxt build` output (production, no hooks). */
 export const EXT_TEST = resolve(import.meta.dirname, '../../apps/extension/.output/chrome-mv3-test');
+/** The same extension at 1.1.0 with a newer stored-data schema (built by global-setup with LOCKED_V11=1). */
+export const EXT_V11 = resolve(import.meta.dirname, '../../apps/extension/.output/chrome-mv3-test-v11');
 export const EXT_PROD = resolve(import.meta.dirname, '../../apps/extension/.output/chrome-mv3');
 /** Test build with `use_dynamic_url: true` on the web accessible resource (S-03 candidate). */
 

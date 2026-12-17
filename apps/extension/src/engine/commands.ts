@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { offerFor, type Offer } from './offer.ts';
 import {
   allocateAllowId,
   BlockSetSchema,
@@ -6,7 +7,6 @@ import {
   checkCooling,
   classifyEdit,
   contentHash,
-  CURRENT_SCHEMA_VERSION,
   DailyStatsSchema,
   errResponse,
   evaluateUrl,
@@ -39,7 +39,7 @@ import { newId } from './ids.ts';
 import { reconcileLocked, ready } from './reconcile.ts';
 import { sweep } from './sweep.ts';
 import { mirrorToSync } from './syncMirror.ts';
-import { loadState, type LoadedState } from './state.ts';
+import { loadState, schemaOf, type LoadedState } from './state.ts';
 import { readStats, writeStats } from './stats.ts';
 
 /** Who sent the command. Extension pages only; the adapter has already checked `sender.id` and the page URL. */
@@ -64,7 +64,7 @@ interface ConfigChange {
 
 /** One `storage.set` for everything a command changes, plus the epoch bump, so a crash can never leave half a change. */
 async function commitConfig(ctx: Ctx, st: LoadedState, change: ConfigChange): Promise<void> {
-  const items: Record<string, unknown> = { [K.cfgVersion]: CURRENT_SCHEMA_VERSION, [K.engine.epoch]: Math.max(st.storedEpoch, 0) + 1 };
+  const items: Record<string, unknown> = { [K.cfgVersion]: schemaOf(ctx).current, [K.engine.epoch]: Math.max(st.storedEpoch, 0) + 1 };
   if (change.sets) items[K.cfgSets] = change.sets;
   for (const [setId, list] of Object.entries(change.rules ?? {})) items[K.cfgRules(setId)] = list;
   await ctx.ports.storage.set('local', items);
@@ -172,9 +172,9 @@ function validateSet(set: BlockSet): string | null {
 
 async function upsertSet(ctx: Ctx, st: LoadedState, sender: Sender, cmd: Extract<Command, { t: 'set.upsert' }>): Promise<Response> {
   const existing = cmd.set.id ? st.sets.find((s) => s.id === cmd.set.id) : undefined;
-  if (!existing && st.sets.length >= MAX_SETS) return errResponse('QUOTA_EXCEEDED', `You can have up to ${MAX_SETS} block sets.`);
+  if (!existing && st.sets.length >= MAX_SETS) return errResponse('QUOTA_EXCEEDED', `You can have up to ${MAX_SETS} block sets. Delete one before adding another.`);
   const full = BlockSetSchema.safeParse({ ...cmd.set, id: existing?.id ?? cmd.set.id ?? newId(ctx.ports.env), createdAt: existing?.createdAt ?? st.now, updatedAt: st.now });
-  if (!full.success) return errResponse('INVALID_INPUT', 'That block set is not valid.');
+  if (!full.success) return errResponse('INVALID_INPUT', 'That block set could not be saved. Check its name and settings, then try again.');
   const problem = validateSet(full.data);
   if (problem) return errResponse('INVALID_INPUT', problem);
   const sets = existing ? st.sets.map((s) => (s.id === existing.id ? full.data : s)) : [...st.sets, full.data];
@@ -186,7 +186,7 @@ async function upsertSet(ctx: Ctx, st: LoadedState, sender: Sender, cmd: Extract
 
 async function setEnabled(ctx: Ctx, st: LoadedState, sender: Sender, cmd: Extract<Command, { t: 'set.setEnabled' }>): Promise<Response> {
   const target = st.sets.find((s) => s.id === cmd.setId);
-  if (!target) return errResponse('INVALID_INPUT', 'That block set no longer exists.');
+  if (!target) return errResponse('INVALID_INPUT', 'That block set no longer exists. Reload the dashboard and choose another set.');
   const sets = st.sets.map((s) => (s.id === cmd.setId ? { ...s, enabled: cmd.enabled, updatedAt: st.now } : s));
   const gated = await applyEdit(ctx, st, sender, cmd, { sets, rules: st.rules });
   if (gated) return gated;
@@ -196,14 +196,14 @@ async function setEnabled(ctx: Ctx, st: LoadedState, sender: Sender, cmd: Extrac
 
 async function addRule(ctx: Ctx, st: LoadedState, cmd: Extract<Command, { t: 'rule.add' }>): Promise<Response> {
   const set = st.sets.find((s) => s.id === cmd.setId);
-  if (!set) return errResponse('INVALID_INPUT', 'That block set no longer exists.');
+  if (!set) return errResponse('INVALID_INPUT', 'That block set no longer exists. Reload the dashboard and choose another set.');
   const parsed = parsePattern(cmd.input, cmd.exactHost === undefined ? {} : { exactHost: cmd.exactHost });
   if (!parsed.ok) return errResponse(parsed.error.code, parsed.error.reason, parsed.error.suggestions ? { suggestions: parsed.error.suggestions } : {});
   const p = parsed.value;
   const list = rulesOf(st, set.id);
   const dup = list.find((r) => r.pattern === p.pattern && r.includeSubdomains === p.includeSubdomains);
   if (dup) return okResponse({ rule: dup, added: false });
-  if (list.length >= MAX_RULES_PER_SET) return errResponse('QUOTA_EXCEEDED', `A block set can hold up to ${MAX_RULES_PER_SET} sites.`);
+  if (list.length >= MAX_RULES_PER_SET) return errResponse('QUOTA_EXCEEDED', `A block set can hold up to ${MAX_RULES_PER_SET} sites. Remove a site or start a new block set.`);
   const rule: BlockRule = { id: newId(ctx.ports.env), setId: set.id, pattern: p.pattern, matchType: p.matchType, includeSubdomains: p.includeSubdomains, enabled: true, createdAt: st.now };
   await commitConfig(ctx, st, { rules: { [set.id]: [...list, rule] } });
   return finish(ctx, 'rule.add', { rule, added: true });
@@ -221,16 +221,16 @@ async function removeRule(ctx: Ctx, st: LoadedState, sender: Sender, cmd: Extrac
 
 async function setPrefs(ctx: Ctx, st: LoadedState, cmd: Extract<Command, { t: 'prefs.set' }>): Promise<Response> {
   const merged = PrefsSchema.safeParse({ ...st.prefs, ...cmd.prefs });
-  if (!merged.success) return errResponse('INVALID_INPUT', 'Those settings are not valid.');
-  await ctx.ports.storage.set('local', { [K.cfgVersion]: CURRENT_SCHEMA_VERSION, [K.cfgPrefs]: merged.data, [K.engine.epoch]: Math.max(st.storedEpoch, 0) + 1 });
+  if (!merged.success) return errResponse('INVALID_INPUT', 'Those settings could not be saved. Check the values and try again.');
+  await ctx.ports.storage.set('local', { [K.cfgVersion]: schemaOf(ctx).current, [K.cfgPrefs]: merged.data, [K.engine.epoch]: Math.max(st.storedEpoch, 0) + 1 });
   ctx.ports.idle.setDetectionInterval(merged.data.idleSeconds);
   return finish(ctx, 'prefs.set', { prefs: merged.data });
 }
 
 async function applyPreset(ctx: Ctx, st: LoadedState, cmd: Extract<Command, { t: 'preset.apply' }>): Promise<Response> {
   const preset = getPreset(cmd.presetId);
-  if (!preset) return errResponse('INVALID_INPUT', 'That preset does not exist.');
-  if (st.sets.length >= MAX_SETS) return errResponse('QUOTA_EXCEEDED', `You can have up to ${MAX_SETS} block sets.`);
+  if (!preset) return errResponse('INVALID_INPUT', 'That preset does not exist. Choose one of the listed presets.');
+  if (st.sets.length >= MAX_SETS) return errResponse('QUOTA_EXCEEDED', `You can have up to ${MAX_SETS} block sets. Delete one before adding another.`);
   const set: BlockSet = {
     id: newId(ctx.ports.env),
     name: preset.name,
@@ -255,8 +255,8 @@ async function applyPreset(ctx: Ctx, st: LoadedState, cmd: Extract<Command, { t:
 
 async function openGate(ctx: Ctx, st: LoadedState, sender: Sender, cmd: Extract<Command, { t: 'gate.open' }>): Promise<Response> {
   const snap = ctx.mem.snapshot;
-  if (!snap) return errResponse('INTERNAL', 'Engine is not ready.');
-  if (sender.tabId === null) return errResponse('INVALID_INPUT', 'The block page must open in a tab.');
+  if (!snap) return errResponse('INTERNAL', 'Locked is still starting. Wait a moment and try again.');
+  if (sender.tabId === null) return errResponse('INVALID_INPUT', 'The block page must open in a tab. Open it in a normal browser tab and try again.');
   const d = evaluateUrl(snap.matcher, cmd.originalUrl);
   if (d.action !== 'block') return okResponse({ match: null });
   const overridden = evaluateUrl(snap.matcher, cmd.originalUrl, { overrides: snap.overrides, now: st.now });
@@ -305,8 +305,8 @@ async function openGate(ctx: Ctx, st: LoadedState, sender: Sender, cmd: Extract<
 
 async function requestOverrideCommand(ctx: Ctx, st: LoadedState, sender: Sender, cmd: Extract<Command, { t: 'override.request' }>): Promise<Response> {
   const snap = ctx.mem.snapshot;
-  if (!snap) return errResponse('INTERNAL', 'Engine is not ready.');
-  if (sender.tabId === null) return errResponse('INVALID_INPUT', 'The block page must open in a tab.');
+  if (!snap) return errResponse('INTERNAL', 'Locked is still starting. Wait a moment and try again.');
+  if (sender.tabId === null) return errResponse('INVALID_INPUT', 'The block page must open in a tab. Open it in a normal browser tab and try again.');
   const { storage, env } = ctx.ports;
   const storeKey = K.gate(sender.tabId, cmd.gateKey);
   const raw = (await storage.get('session', storeKey))[storeKey];
@@ -317,7 +317,7 @@ async function requestOverrideCommand(ctx: Ctx, st: LoadedState, sender: Sender,
   const sets = snap.sets.filter((s) => d.setIds.includes(s.id));
   const used = st.overrides.map((o) => o.dnrAllowRuleId);
   const allowRuleId = allocateAllowId(used);
-  if (allowRuleId === null) return errResponse('QUOTA_EXCEEDED', 'Too many overrides are active at once.');
+  if (allowRuleId === null) return errResponse('QUOTA_EXCEEDED', 'Too many overrides are active at once. End one from the popup, or wait for one to run out.');
   const info = urlInfo(rec.url);
   const out = requestOverride({
     now: st.now,
@@ -363,6 +363,26 @@ async function revokeOverride(ctx: Ctx, st: LoadedState, cmd: Extract<Command, {
   return finish(ctx, 'override.revoke', { revoked: true });
 }
 
+function offerOf(tabUrl: string | undefined): { offer?: Offer } {
+  const offer = tabUrl === undefined ? undefined : offerFor(tabUrl);
+  return offer ? { offer } : {};
+}
+
+/** The daily-allowance set that is metering this tab, with the time it has left today (the popup's "Xm left" pill). */
+function allowanceFor(st: LoadedState, snap: Ctx['mem']['snapshot'], tabUrl: string | undefined): { allowance?: { setId: string; name: string; remainingSec: number } } {
+  if (!snap || tabUrl === undefined) return {};
+  const d = evaluateUrl(snap.meterMatcher, tabUrl);
+  if (d.action !== 'block') return {};
+  let best: { setId: string; name: string; remainingSec: number } | undefined;
+  for (const id of d.setIds) {
+    const set = st.sets.find((s) => s.id === id);
+    if (!set || set.mode !== 'daily_allowance' || set.dailyAllowanceSec === undefined) continue;
+    const remainingSec = Math.max(0, set.dailyAllowanceSec - (st.usage[id] ?? 0));
+    if (!best || remainingSec < best.remainingSec) best = { setId: id, name: set.name, remainingSec };
+  }
+  return best ? { allowance: best } : {};
+}
+
 async function snapshotCommand(ctx: Ctx, st: LoadedState, cmd: Extract<Command, { t: 'state.snapshot' }>): Promise<Response> {
   const snap = ctx.mem.snapshot;
   const tab = cmd.tabUrl === undefined ? null : evaluateUrl(snap?.matcher ?? { byHost: new Map(), tld: [], skipped: [] }, cmd.tabUrl, { overrides: snap?.overrides ?? [], now: st.now });
@@ -389,7 +409,7 @@ async function snapshotCommand(ctx: Ctx, st: LoadedState, cmd: Extract<Command, 
     prefs: st.prefs,
     overrides: st.overrides.filter((o) => st.now < o.expiresAt),
     today: { blockedAttempts: st.stats.blockedAttempts, overrideCount: st.stats.overrideCount, estimatedSecondsSaved: st.stats.estimatedSecondsSaved },
-    tab: tab === null ? null : tab.action === 'block' ? { blocked: true, scope: tab.scope } : { blocked: false, reason: tab.reason },
+    tab: tab === null ? null : tab.action === 'block' ? { blocked: true, scope: tab.scope } : { blocked: false, reason: tab.reason, ...allowanceFor(st, snap, cmd.tabUrl), ...offerOf(cmd.tabUrl) },
   });
 }
 
@@ -436,7 +456,7 @@ export async function handleCommand(ctx: Ctx, raw: unknown, sender: Sender): Pro
   return ctx.mutex.run(async () => {
     try {
       const st = await loadState(ctx);
-      if (st.readOnly && !READ_ONLY_OK.has(cmd.t)) return errResponse('ENGINE_DEGRADED', 'These settings were saved by a newer version of Locked, so this version will not change them.');
+      if (st.readOnly && !READ_ONLY_OK.has(cmd.t)) return errResponse('ENGINE_DEGRADED', 'These settings were saved by a newer version of Locked, so this version will not change them. Update Locked to edit them.');
       switch (cmd.t) {
         case 'rule.add':
           return await addRule(ctx, st, cmd);
@@ -467,7 +487,7 @@ export async function handleCommand(ctx: Ctx, raw: unknown, sender: Sender): Pro
       }
     } catch (e) {
       console.error('[locked] command failed', cmd.t, e);
-      return errResponse('INTERNAL', 'Something went wrong. Nothing was changed.');
+      return errResponse('INTERNAL', 'Something went wrong and nothing was changed. Try again, and reload the extension if it keeps happening.');
     }
   });
 }

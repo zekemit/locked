@@ -19,7 +19,7 @@ import {
 } from '@locked/core';
 import type { Ctx, Snapshot } from './context.ts';
 import { readMeterState } from './meterStore.ts';
-import { loadState, type LoadedState } from './state.ts';
+import { loadState, schemaOf, type LoadedState } from './state.ts';
 
 export interface ReconcileReport {
   readonly changed: boolean;
@@ -90,7 +90,11 @@ async function writeQuarantine(ctx: Ctx, st: LoadedState): Promise<void> {
 export async function reconcileLocked(ctx: Ctx, reason: string): Promise<ReconcileReport> {
   const { storage, dnr, alarms, env } = ctx.ports;
   const started = performance.now();
-  const st = await loadState(ctx);
+  let st = await loadState(ctx);
+  if (st.migration && !st.readOnly) {
+    await persistMigration(ctx, st);
+    st = await loadState(ctx);
+  }
   const { now } = st;
   const clock = env.clock();
   ctx.ports.idle.setDetectionInterval(st.prefs.idleSeconds);
@@ -199,4 +203,15 @@ export function ready(ctx: Ctx): Promise<void> {
   });
   ctx.mem.readying = p;
   return p;
+}
+
+/** Writes migrated config back exactly once: the new values and the new version stamp together, so a crash between them cannot strand either. */
+async function persistMigration(ctx: Ctx, st: LoadedState): Promise<void> {
+  const m = st.migration;
+  if (!m) return;
+  const items: Record<string, unknown> = { ...m.rules, [K.cfgVersion]: schemaOf(ctx).current, [K.engine.epoch]: Math.max(st.storedEpoch, 0) + 1 };
+  if (m.sets !== undefined) items[K.cfgSets] = m.sets;
+  if (m.prefs !== undefined) items[K.cfgPrefs] = m.prefs;
+  if (m.overrides !== undefined) items[K.ovrActive] = m.overrides;
+  await ctx.ports.storage.set('local', items);
 }

@@ -81,7 +81,7 @@ export function chunkSync(s: SyncSnapshot): Result<{ items: Record<string, unkno
     if (b > SYNC_MAX_ITEM_BYTES) return fail('QUOTA_EXCEEDED', `Sync item ${key} is ${b} bytes; the limit is ${SYNC_MAX_ITEM_BYTES}.`);
     bytes += b;
   }
-  if (Object.keys(items).length > SYNC_MAX_ITEMS) return fail('QUOTA_EXCEEDED', 'Too many sync items.');
+  if (Object.keys(items).length > SYNC_MAX_ITEMS) return fail('QUOTA_EXCEEDED', 'Too many sync items. Remove some sites or turn sync off.');
   if (bytes > SYNC_MAX_TOTAL_BYTES) return fail('QUOTA_EXCEEDED', `Sync data is ${bytes} bytes; the limit is ${SYNC_MAX_TOTAL_BYTES}. Remove some rules or turn sync off.`);
   return ok({ items, bytes });
 }

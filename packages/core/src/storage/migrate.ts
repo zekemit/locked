@@ -14,12 +14,12 @@ export type MigrationPlan =
   | { readonly kind: 'read_only'; readonly stored: number }
   | { readonly kind: 'invalid' };
 
-export function planMigration(stored: unknown): MigrationPlan {
+export function planMigration(stored: unknown, current: number = CURRENT_SCHEMA_VERSION): MigrationPlan {
   if (stored === undefined) return { kind: 'fresh' };
   if (typeof stored !== 'number' || !Number.isInteger(stored) || stored < 0) return { kind: 'invalid' };
-  if (stored === CURRENT_SCHEMA_VERSION) return { kind: 'current' };
-  if (stored > CURRENT_SCHEMA_VERSION) return { kind: 'read_only', stored };
-  return { kind: 'migrate', from: stored, to: CURRENT_SCHEMA_VERSION };
+  if (stored === current) return { kind: 'current' };
+  if (stored > current) return { kind: 'read_only', stored };
+  return { kind: 'migrate', from: stored, to: current };
 }
 
 export function migrate(data: unknown, from: number, to: number, steps: Readonly<Record<number, Migration>> = MIGRATIONS): Result<unknown> {

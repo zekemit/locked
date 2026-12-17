@@ -1,7 +1,7 @@
 {
   "schema": "locked.tests/1",
   "project": "Locked",
-  "stage": "2 (Batch C complete: S0 to S6 passed; S7 and S8 not started)",
+  "stage": "2 (Batch D complete: S0 to S8; live-domain checks pending the first deploy)",
   "generated": "2026-12-16",
   "how_to_read": "Each test is a requirement. Stage 2 slices write the test red first, then the code. A slice is done when every test assigned to it passes and S0 spikes have recorded results in architecture.md section 12. Slice 0 results are recorded in the status field; Andrew locked this contract on 2026-12-16.",
   "runners": {
@@ -63,10 +63,9 @@
       "S8": 13
     },
     "by_status": {
-      "passed": 112,
+      "passed": 142,
       "info_recorded": 2,
-      "pending_live_deploy": 1,
-      "not_started": 31
+      "pending_live_deploy": 2
     }
   },
   "tests": [
@@ -1513,8 +1512,7 @@
       "slice": "S6",
       "runner": "playwright",
       "status": "passed",
-      "evidence": "e2e/s6/options.test.ts: banner, D28 text, chrome://extensions deep link, dismiss persists, granted status",
-      "note": "Dashboard half passes in S6. The hub PING half (incognitoAllowed:false) needs the external bridge and moves to S7 (H-02)."
+      "evidence": "e2e/s6/options.test.ts (dashboard half) + e2e/s7/bridge.test.ts (hub PING reports incognitoAllowed false, then true after the person allows it)"
     },
     {
       "id": "I-INC-02",
@@ -1544,7 +1542,8 @@
       "priority": "P0",
       "slice": "S7",
       "runner": "playwright",
-      "status": "not_started"
+      "status": "passed",
+      "evidence": "e2e/s7/bridge.test.ts (real Chrome, hub origin served by wrangler dev) + apps/extension/test/external.test.ts: hub top frame accepted; other origin, look-alike hosts, sub-frame and foreign page rejected before parsing"
     },
     {
       "id": "I-EXT-02",
@@ -1558,7 +1557,8 @@
       "priority": "P0",
       "slice": "S7",
       "runner": "playwright",
-      "status": "not_started"
+      "status": "passed",
+      "evidence": "e2e/s7/bridge.test.ts + external.test.ts: 5 malformed payloads get INVALID_INPUT with no stack; 21st message in a minute gets RATE_LIMITED; the counter survives a worker restart"
     },
     {
       "id": "I-EXT-03",
@@ -1572,7 +1572,8 @@
       "priority": "P0",
       "slice": "S7",
       "runner": "script",
-      "status": "not_started"
+      "status": "passed",
+      "evidence": "e2e/s3/manifest.test.ts: production externally_connectable.matches is exactly https://locked.innocloud.net/*; localhost only in the test build"
     },
     {
       "id": "I-EXT-04",
@@ -1586,7 +1587,8 @@
       "priority": "P0",
       "slice": "S7",
       "runner": "playwright",
-      "status": "not_started"
+      "status": "passed",
+      "evidence": "e2e/s7/bridge.test.ts: PROPOSE_PRESET opens options.html#/propose/<id>; no set or rule exists until Confirm; unknown id refused"
     },
     {
       "id": "I-EXT-05",
@@ -1601,7 +1603,8 @@
       "priority": "P0",
       "slice": "S7",
       "runner": "playwright",
-      "status": "not_started"
+      "status": "passed",
+      "evidence": "e2e/s7/bridge.test.ts + external.test.ts: default JSON has counts only (no hostnames, no URLs); domains only after shareTopDomains is on"
     },
     {
       "id": "I-MAN-01",
@@ -1675,7 +1678,9 @@
       "priority": "P1",
       "slice": "S8",
       "runner": "playwright",
-      "status": "not_started"
+      "status": "passed",
+      "evidence": "apps/extension/test/migration.test.ts (4 unit tests, red-green) + e2e/s8/update.test.ts: real Chrome, same profile, 1.0 then 1.1.0 with schema 2: version stamp 1->2, sets, rules, active override, DNR rule ids and alarms identical, gate still enforced, overridden host still allowed",
+      "note": "Finding: the engine never executed stored-data migrations (planMigration was only used for read-only mode). Wired in D35. The 1.1.0 test build ships a no-op transform plus one visible rename; there is no real v1->v2 data change yet. The harness drops the cached worker registration between launches because loading a different folder over the same profile does not refresh it the way a Web Store update does."
     },
     {
       "id": "I-PRV-01",
@@ -1689,7 +1694,8 @@
       "priority": "P0",
       "slice": "S8",
       "runner": "playwright",
-      "status": "not_started"
+      "status": "passed",
+      "evidence": "e2e/s8/design.test.ts: every request from popup, gate, options (light and dark, all 20 surfaces exercised) goes to the extension origin; the hub only to itself; >30 extension and >10 hub requests observed so the log is not empty"
     },
     {
       "id": "C-CFG-01",
@@ -1703,7 +1709,8 @@
       "priority": "P0",
       "slice": "S7",
       "runner": "script",
-      "status": "not_started"
+      "status": "passed",
+      "evidence": "e2e/s7/edge.test.ts: no main, workers_dev false, preview_urls false, custom_domain route, compatibility_date 2026-12-16 not in the future; wrangler deploy --dry-run passes without credentials"
     },
     {
       "id": "C-CFG-02",
@@ -1717,7 +1724,8 @@
       "priority": "P1",
       "slice": "S7",
       "runner": "curl",
-      "status": "not_started"
+      "status": "passed",
+      "evidence": "e2e/s7/edge.test.ts: dist has no .map or .DS_Store; GET /_headers returns SPA HTML"
     },
     {
       "id": "C-HDR-01",
@@ -1731,7 +1739,8 @@
       "priority": "P0",
       "slice": "S7",
       "runner": "curl",
-      "status": "not_started"
+      "status": "passed",
+      "evidence": "e2e/s7/edge.test.ts against wrangler dev (real _headers): HSTS max-age=31536000; includeSubDomains without preload, nosniff, XFO DENY, Referrer-Policy, Permissions-Policy, COOP and the exact CSP. Live-domain repeat is in tooling/post-deploy-check.sh"
     },
     {
       "id": "C-HDR-02",
@@ -1745,7 +1754,8 @@
       "priority": "P0",
       "slice": "S7",
       "runner": "curl",
-      "status": "not_started"
+      "status": "passed",
+      "evidence": "e2e/s7/edge.test.ts: /insights, /presets and an unknown deep link return identical security headers"
     },
     {
       "id": "C-HDR-03",
@@ -1759,7 +1769,9 @@
       "priority": "P1",
       "slice": "S7",
       "runner": "curl",
-      "status": "not_started"
+      "status": "passed",
+      "evidence": "e2e/s7/edge.test.ts: hashed /assets/* public, max-age=86400, not immutable; HTML is Cloudflare's default public, max-age=0, must-revalidate; a missing asset returns 200 text/html (documented)",
+      "note": "Deviation: the test text says \"index.html is no-cache\". Cloudflare Workers Static Assets sends max-age=0, must-revalidate for HTML, which revalidates on every use and is equivalent in effect. Adding Cache-Control to /* would merge with the /assets/* value (D16), so it is left at the default."
     },
     {
       "id": "C-HDR-04",
@@ -1773,7 +1785,8 @@
       "priority": "P0",
       "slice": "S7",
       "runner": "playwright",
-      "status": "not_started"
+      "status": "passed",
+      "evidence": "e2e/s7/hub.test.ts: securitypolicyviolation listener over all routes in light and dark: zero violations"
     },
     {
       "id": "C-SPA-01",
@@ -1787,7 +1800,8 @@
       "priority": "P0",
       "slice": "S7",
       "runner": "playwright",
-      "status": "not_started"
+      "status": "passed",
+      "evidence": "e2e/s7/hub.test.ts: /insights and /presets 200 index.html and survive a refresh; unknown route is a client 404 with a noindex robots meta"
     },
     {
       "id": "C-SPA-02",
@@ -1801,7 +1815,8 @@
       "priority": "P1",
       "slice": "S7",
       "runner": "script",
-      "status": "not_started"
+      "status": "passed",
+      "evidence": "e2e/s7/edge.test.ts: every asset referenced by dist/index.html and by the built CSS exists in dist"
     },
     {
       "id": "C-DNS-01",
@@ -1815,7 +1830,8 @@
       "priority": "P0",
       "slice": "S7",
       "runner": "curl",
-      "status": "not_started"
+      "status": "pending_live_deploy",
+      "evidence": "tooling/post-deploy-check.sh https://locked.innocloud.net [workers-dev-host]; e2e/s7/edge.test.ts only proves the script exists and checks redirect, proxying, HSTS and workers.dev"
     },
     {
       "id": "C-BRG-01",
@@ -1829,7 +1845,8 @@
       "priority": "P0",
       "slice": "S7",
       "runner": "playwright",
-      "status": "not_started"
+      "status": "passed",
+      "evidence": "e2e/s7/hub.test.ts: not installed, installed (+incognito on and off), outdated protocol and unsupported browser each render the right panel"
     },
     {
       "id": "C-BRG-02",
@@ -1844,7 +1861,8 @@
       "priority": "P0",
       "slice": "S7",
       "runner": "playwright",
-      "status": "not_started"
+      "status": "passed",
+      "evidence": "e2e/s7/hub.test.ts: only same-origin static requests on every route, with live data on /insights; the guard asserts requests were observed"
     },
     {
       "id": "C-BRG-03",
@@ -1858,7 +1876,8 @@
       "priority": "P1",
       "slice": "S7",
       "runner": "script",
-      "status": "not_started"
+      "status": "passed",
+      "evidence": "e2e/s7/edge.test.ts: a production vite build fails without a valid VITE_EXTENSION_ID and passes with one"
     },
     {
       "id": "C-CI-01",
@@ -1872,7 +1891,8 @@
       "priority": "P0",
       "slice": "S7",
       "runner": "script",
-      "status": "not_started"
+      "status": "passed",
+      "evidence": "tooling/test/release.test.ts: frozen lockfile, typecheck, lint, unit, build, audit and the real-Chrome suite; deploy only from main; skips cleanly without secrets; token scope documented"
     },
     {
       "id": "C-SEC-01",
@@ -1886,7 +1906,8 @@
       "priority": "P1",
       "slice": "S8",
       "runner": "script",
-      "status": "not_started"
+      "status": "passed",
+      "evidence": "tooling/test/release.test.ts + CI step: pnpm audit --prod --audit-level=high reports no known vulnerabilities (2026-12-17); Geist OFL.txt ships in the extension and the hub"
     },
     {
       "id": "V-TOK-01",
@@ -1914,7 +1935,9 @@
       "priority": "P0",
       "slice": "S8",
       "runner": "playwright",
-      "status": "not_started"
+      "status": "passed",
+      "evidence": "e2e/s8/a11y.test.ts: axe-core 4.14.1 (wcag2a/aa, 21a/aa, 22aa, best-practice) on 20 surface states plus the granted gate, light and dark: zero serious or critical; an armed-check proves axe bites",
+      "note": "Surface count: popup 6 states (restricted, protected, unblockable, ready, blocked, allowance), gate 4 (cooling, ready, invalid, granted), options 6 routes, hub 5 routes."
     },
     {
       "id": "V-A11Y-02",
@@ -1928,7 +1951,9 @@
       "priority": "P0",
       "slice": "S8",
       "runner": "playwright",
-      "status": "not_started"
+      "status": "passed",
+      "evidence": "e2e/s8/keyboard.test.ts: Tab walk of every surface, light and dark: visible focus ring >= 3:1 against the surrounding surface, never clipped, targets >= 32 px, radiogroups are one tab stop with arrow keys, the gate never traps Tab (forward and backward)",
+      "note": "Real findings fixed: segmented control items 28 px -> 32 px; switch 40x24 -> 52x32; hub footer links 18 px -> 32 px; the chart \"View as table\" focus ring was clipped by its container. Exemptions, stated: inline links inside running text (WCAG 2.5.8) and heatmap cells (the details table is the equivalent control)."
     },
     {
       "id": "V-A11Y-03",
@@ -1958,7 +1983,8 @@
       "priority": "P0",
       "slice": "S8",
       "runner": "playwright",
-      "status": "not_started"
+      "status": "passed",
+      "evidence": "e2e/s8/design.test.ts: with reduce, zero infinite animations, zero style attribute mutations, ring counts down in whole 1 s steps; with motion allowed the breathing ring is detected, so the check can fail"
     },
     {
       "id": "V-MOT-02",
@@ -1972,7 +1998,8 @@
       "priority": "P0",
       "slice": "S8",
       "runner": "playwright",
-      "status": "not_started"
+      "status": "passed",
+      "evidence": "e2e/s8/design.test.ts: getAnimations() sampled at 16 ms across popup, gate, options and hub with hover and focus on every control: only transform and opacity; the stylelint rule locked/compositor-only-motion runs in pnpm lint:css"
     },
     {
       "id": "V-MOT-03",
@@ -2001,7 +2028,8 @@
       "priority": "P0",
       "slice": "S8",
       "runner": "playwright",
-      "status": "not_started"
+      "status": "passed",
+      "evidence": "e2e/s8/design.test.ts: only Geist and Geist Mono load, from the extension or hub origin as .woff2; [data-metric] computes tabular-nums on 7 surfaces"
     },
     {
       "id": "V-PERF-01",
@@ -2015,7 +2043,9 @@
       "priority": "P1",
       "slice": "S8",
       "runner": "playwright",
-      "status": "not_started"
+      "status": "passed",
+      "evidence": "e2e/s8/perf.test.ts: popup JS 99.5 KB gzip (limit 120); popup TTI median 88.6 ms, p95 96.5 ms (limit 150, 40 ms aspiration not met); hub Lighthouse mobile preset (4x CPU, slow 4G simulated) 100/100/100/100 on /, /presets, /insights, /privacy; LCP 0.76, 0.77, 1.74, 0.76 s",
+      "note": "Two real misses fixed on the way: the popup was 130.6 KB gzip because it bundled the URL parser and public-suffix guard (moved into the worker, D36); the hub home route had CLS 0.169 (score 93) because the header CTA appeared late and wrapped on phones (hidden below 560 px, D37). Lighthouse ran against wrangler dev on 127.0.0.1, not the live Cloudflare edge; the live number is a post-deploy check. TTI is the test build in headless Chrome with a warm worker."
     },
     {
       "id": "V-LAY-01",
@@ -2044,7 +2074,9 @@
       "priority": "P0",
       "slice": "S8",
       "runner": "playwright",
-      "status": "not_started"
+      "status": "passed",
+      "evidence": "e2e/s8/layout.test.ts: options at 1280/960/720 and hub at 375/768/1280, every route, 90 days on screen: no horizontal scroll and no element wider than the viewport outside a scroll container",
+      "note": "Real finding fixed: the 24-column chart tables overflowed at 960 and 720; they now scroll inside a focusable region."
     },
     {
       "id": "V-VIS-01",
@@ -2058,7 +2090,9 @@
       "priority": "P1",
       "slice": "S8",
       "runner": "playwright",
-      "status": "not_started"
+      "status": "passed",
+      "evidence": "e2e/s8/layout.test.ts + e2e/__snapshots__ (20 surfaces x light and dark, 2 MB): every surface matches within 0.1% of pixels (channel jitter 3); each surface is also captured twice to prove it is stable; a swapped baseline fails at 9.55%",
+      "note": "Baselines are renderer-specific (recorded in __snapshots__/meta.json: linux, Chrome 158). On another platform or Chrome major version the test checks stability and non-blank captures only, and says so; regenerate with UPDATE_SNAPSHOTS=1."
     },
     {
       "id": "V-ACC-01",
@@ -2072,7 +2106,9 @@
       "priority": "P0",
       "slice": "S8",
       "runner": "script",
-      "status": "not_started"
+      "status": "passed",
+      "evidence": "tooling/test/release.test.ts (static) + e2e/s8/layout.test.ts (runtime, light and dark, all surfaces): every element that uses --accent-signal, -text or -soft sits inside the lock pill or the cooling ring; accent covers at most 15% of any first screen",
+      "note": "Deviation D38: field errors, invalid inputs and warning banners used the accent; they now use primary text with weight 500, because the brief reserves the accent for lock status and friction."
     },
     {
       "id": "V-COPY-01",
@@ -2086,7 +2122,8 @@
       "priority": "P1",
       "slice": "S8",
       "runner": "script",
-      "status": "not_started"
+      "status": "passed",
+      "evidence": "tooling/test/copy.test.ts: no hype words in UI strings; every user-facing error message carries a next-step cue; INTERNAL messages are exempt and listed"
     },
     {
       "id": "V-CHT-01",
@@ -2101,7 +2138,7 @@
       "slice": "S6",
       "runner": "playwright",
       "status": "passed",
-      "evidence": "e2e/s6/options.test.ts (no non-extension request, no fetch/XHR, no chart library in the bundle) and packages/ui/test/render.test.tsx (90 days <= 16 ms median)"
+      "evidence": "e2e/s6/options.test.ts (no non-extension request, no fetch/XHR, no chart library in the bundle), packages/ui/test/render.test.tsx (90 days <= 16 ms median in Node) and e2e/s8/charts.test.ts (inside Chromium: median render work 8 ms, max 10 ms for a 90-day switch; whole task time incl. paint 19 ms is reported, not gated)"
     },
     {
       "id": "V-CHT-02",

@@ -1,6 +1,7 @@
 import type { Ports } from '../adapters/ports.ts';
 import { handleCommand, type Sender } from './commands.ts';
-import { createCtx, type Ctx } from './context.ts';
+import { createCtx, type Ctx, type SchemaSpec } from './context.ts';
+import { handleExternal, type ExternalHost, type ExternalResponse, type ExternalSender } from './external.ts';
 import { onAlarm, onIdleState, onStartup, onTabActivity, onTabClosed } from './handlers.ts';
 import { onNavigation } from './navGuard.ts';
 import { ready, reconcileLocked, type ReconcileReport } from './reconcile.ts';
@@ -13,6 +14,8 @@ export interface Engine {
   readonly ctx: Ctx;
   ready(): Promise<void>;
   command(raw: unknown, sender: Sender): ReturnType<typeof handleCommand>;
+  /** `runtime.onMessageExternal`: the hub's four messages (architecture.md section 8). */
+  external(raw: unknown, sender: ExternalSender, host: ExternalHost): Promise<ExternalResponse>;
   navigation(tabId: number, url: string): ReturnType<typeof onNavigation>;
   alarm(name: string): Promise<void>;
   idle(state: 'active' | 'idle' | 'locked'): Promise<void>;
@@ -26,12 +29,13 @@ export interface Engine {
   mirror(force?: boolean): Promise<SyncStatus>;
 }
 
-export function createEngine(ports: Ports): Engine {
-  const ctx = createCtx(ports);
+export function createEngine(ports: Ports, schema?: SchemaSpec): Engine {
+  const ctx = createCtx(ports, schema);
   return {
     ctx,
     ready: () => ready(ctx),
     command: (raw, sender) => handleCommand(ctx, raw, sender),
+    external: (raw, sender, host) => handleExternal(ctx, raw, sender, host),
     navigation: (tabId, url) => onNavigation(ctx, tabId, url),
     alarm: (name) => onAlarm(ctx, name),
     idle: (state) => onIdleState(ctx, state),
@@ -44,4 +48,4 @@ export function createEngine(ports: Ports): Engine {
   };
 }
 
-export type { Sender };
+export type { Sender, ExternalHost, ExternalResponse, ExternalSender };

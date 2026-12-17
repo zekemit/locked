@@ -33,7 +33,7 @@ describe('I-MAN-01 manifest snapshot', () => {
     expect(csp).toContain("object-src 'none'");
     expect(csp).not.toMatch(/unsafe-eval|unsafe-inline|https?:/);
   });
-  it('only the hub may talk to the extension; localhost only outside production', () => {
+  it('I-EXT-03 production manifest: only the hub may talk to the extension; localhost only outside production', () => {
     expect(m.externally_connectable.matches).toEqual(['https://locked.innocloud.net/*']);
     expect(manifest(EXT_TEST).externally_connectable.matches).toContain('http://localhost:5173/*');
   });

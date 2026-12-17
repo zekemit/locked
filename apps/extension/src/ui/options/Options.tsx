@@ -6,6 +6,7 @@ import { BlockSets } from './BlockSets.tsx';
 import { Journal } from './Journal.tsx';
 import { Onboarding } from './Onboarding.tsx';
 import { Overview } from './Overview.tsx';
+import { ProposePreset } from './ProposePreset.tsx';
 import { Settings } from './Settings.tsx';
 
 const NAV = [
@@ -15,9 +16,9 @@ const NAV = [
   { to: 'settings', label: 'Settings' },
 ] as const;
 
-export function parseRoute(hash: string): { page: 'overview' | 'sets' | 'journal' | 'settings' | 'welcome'; param: string | null } {
+export function parseRoute(hash: string): { page: 'overview' | 'sets' | 'journal' | 'settings' | 'welcome' | 'propose'; param: string | null } {
   const [, page, param] = /^#\/([a-z]+)(?:\/([A-Za-z0-9_-]+))?/.exec(hash) ?? [];
-  if (page === 'sets' || page === 'journal' || page === 'settings' || page === 'welcome' || page === 'overview') return { page, param: param ?? null };
+  if (page === 'propose' ||page === 'sets' || page === 'journal' || page === 'settings' || page === 'welcome' || page === 'overview') return { page, param: param ?? null };
   return { page: 'overview', param: null };
 }
 
@@ -42,7 +43,7 @@ export function Options() {
   const done = useCallback(() => reload(), [reload]);
 
   useEffect(() => {
-    document.title = page === 'welcome' ? 'Welcome to Locked' : `${NAV.find((n) => n.to === page)?.label ?? 'Locked'} · Locked`;
+    document.title = page === 'welcome' ? 'Welcome to Locked' : page === 'propose' ? 'Add a preset · Locked' : `${NAV.find((n) => n.to === page)?.label ?? 'Locked'} · Locked`;
   }, [page]);
 
   return (
@@ -71,6 +72,7 @@ export function Options() {
         )}
         {error && <p className="lk-field__error" role="alert">{error}</p>}
         {page === 'welcome' && <Onboarding onDone={done} />}
+        {page === 'propose' && <ProposePreset presetId={route.param} />}
         {page === 'overview' && <Overview data={data} snap={snap} />}
         {page === 'sets' && <BlockSets data={data} snap={snap} route={route.param} />}
         {page === 'journal' && <Journal logs={data.logs} />}

@@ -1,0 +1,26 @@
+{
+  "gzipBytes": 101886,
+  "gzipKB": 99.5,
+  "files": [
+    {
+      "file": "chunks/popup-aBzAPyR-.js",
+      "raw": 11560,
+      "gzip": 4672
+    },
+    {
+      "file": "chunks/storageAdapter-uEYOh0rx.js",
+      "raw": 96863,
+      "gzip": 27443
+    },
+    {
+      "file": "chunks/theme-CXQHKSzu.js",
+      "raw": 224201,
+      "gzip": 69492
+    },
+    {
+      "file": "chunks/format-Da4tOQgv.js",
+      "raw": 442,
+      "gzip": 279
+    }
+  ]
+}

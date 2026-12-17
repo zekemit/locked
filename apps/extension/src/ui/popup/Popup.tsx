@@ -65,7 +65,8 @@ export function Popup() {
   const state = useMemo(() => derivePopupState(tab.resolved ? tab.url : undefined, own, tab.resolved ? snap : null), [tab, own, snap]);
   const host = 'host' in state ? state.host : '';
   const firstRun = snap !== null && snap.sets.length === 0 && !snap.prefs.onboardingDone;
-  const pill = state.kind === 'blocked' ? <Pill tone="locked">Locked</Pill> : state.kind === 'override' ? <Pill tone="ok">Override active</Pill> : null;
+  const allowance = snap?.tab && !snap.tab.blocked ? snap.tab.allowance : undefined;
+  const pill = state.kind === 'blocked' ? <Pill tone="locked">Locked</Pill> : state.kind === 'override' ? <Pill tone="ok">Override active</Pill> : allowance && snap ? <AllowancePill remainingSec={allowance.remainingSec} startedAt={snap.now} /> : null;
 
   return (
     <div className="pop" data-testid="popup" data-state={state.kind}>
@@ -97,6 +98,15 @@ export function Popup() {
       </footer>
     </div>
   );
+}
+
+/** `● 12m left`: counts down live while the popup is open, because an open popup means this tab is the one being metered. */
+function AllowancePill({ remainingSec, startedAt }: { remainingSec: number; startedAt: number }) {
+  const skew = useMemo(() => startedAt - Date.now(), [startedAt]);
+  const now = useNow(skew, 1000);
+  const left = Math.max(0, remainingSec - Math.floor((now - startedAt) / 1000));
+  const label = left >= 60 ? `${Math.ceil(left / 60)}m left` : `${left}s left`;
+  return <span data-testid="allowance-pill"><Pill tone="ok" mono>{label}</Pill></span>;
 }
 
 function Body({ state, snap, reload }: { state: PopupState; snap: Snapshot | null; reload: () => void }) {

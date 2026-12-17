@@ -22,12 +22,19 @@ export interface Memory {
   readying: Promise<void> | null;
 }
 
+/** The stored-data schema this build writes, and how to reach it from older versions. Production uses core's; a test build can ship a newer one (I-UPD-01). */
+export interface SchemaSpec {
+  readonly current: number;
+  readonly steps: Readonly<Record<number, (data: unknown) => unknown>>;
+}
+
 export interface Ctx {
   readonly ports: Ports;
+  readonly schema: SchemaSpec | undefined;
   readonly mutex: Mutex;
   readonly mem: Memory;
 }
 
-export function createCtx(ports: Ports): Ctx {
-  return { ports, mutex: new Mutex(), mem: { snapshot: null, readying: null } };
+export function createCtx(ports: Ports, schema?: SchemaSpec): Ctx {
+  return { ports, schema, mutex: new Mutex(), mem: { snapshot: null, readying: null } };
 }

@@ -17,6 +17,7 @@ import {
   type SyncStatus,
 } from '@locked/core';
 import { sendCommand } from '../adapters/bus.ts';
+import type { Offer } from '../engine/offer.ts';
 import { createPageReader, watchStorage } from '../adapters/storageAdapter.ts';
 
 export interface SnapSet {
@@ -44,7 +45,7 @@ export interface Snapshot {
   prefs: Prefs;
   overrides: ActiveOverride[];
   today: { blockedAttempts: number; overrideCount: number; estimatedSecondsSaved: number };
-  tab: null | { blocked: true; scope: string } | { blocked: false; reason: string };
+  tab: null | { blocked: true; scope: string } | { blocked: false; reason: string; allowance?: { setId: string; name: string; remainingSec: number }; offer?: Offer };
 }
 
 /** Re-runs `fn` when local storage changes, coalescing bursts. Pages only ever read; the service worker is the one writer. */

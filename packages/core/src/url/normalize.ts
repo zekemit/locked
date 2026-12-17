@@ -19,18 +19,18 @@ export function normalizeHost(input: string): Result<NormalizedHost> {
   let raw = input.trim();
   while (raw.endsWith('.')) raw = raw.slice(0, -1);
   if (raw === '') return fail('INVALID_INPUT', 'Enter a website address such as reddit.com.');
-  if (/[\s/\\?#@%]/.test(raw)) return fail('INVALID_INPUT', 'That does not look like a host name.');
+  if (/[\s/\\?#@%]/.test(raw)) return fail('INVALID_INPUT', 'That does not look like a host name. Enter something like reddit.com.');
   const parsed = tryUrl(`http://${raw}/`);
-  if (!parsed) return fail('INVALID_INPUT', 'That does not look like a valid website address.');
+  if (!parsed) return fail('INVALID_INPUT', 'That does not look like a valid website address. Enter something like reddit.com.');
   let hostname = parsed.hostname;
   while (hostname.endsWith('.')) hostname = hostname.slice(0, -1);
   if (hostname === '') return fail('INVALID_INPUT', 'Enter a website address such as reddit.com.');
   if (hostname.startsWith('[') && hostname.endsWith(']')) return ok({ ascii: hostname, kind: 'ipv6' });
-  if (hostname.length > 253) return fail('INVALID_INPUT', 'Host names can be at most 253 characters.');
+  if (hostname.length > 253) return fail('INVALID_INPUT', 'Host names can be at most 253 characters. Shorten the address.');
   const labels = hostname.split('.');
   for (const label of labels) {
     if (label.length === 0 || label.length > 63 || !LABEL.test(label)) {
-      return fail('INVALID_INPUT', 'Host names use letters, digits and hyphens between dots, with no empty parts.');
+      return fail('INVALID_INPUT', 'Host names use letters, digits and hyphens between dots, with no empty parts. Check for a stray dot or symbol.');
     }
   }
   if (/^\d+\.\d+\.\d+\.\d+$/.test(hostname)) return ok({ ascii: hostname, kind: 'ipv4' });

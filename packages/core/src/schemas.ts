@@ -37,7 +37,8 @@ export const BlockSetSchema = z.object({
   updatedAt: z.number().int().nonnegative(),
 });
 
-export const OVERRIDE_CATEGORIES = ['urgent_work', 'quick_lookup', 'communication', 'intentional_break', 'misclassified', 'other'] as const;
+import { OVERRIDE_CATEGORIES } from './override/categories.ts';
+export { OVERRIDE_CATEGORIES };
 export const OverrideCategorySchema = z.enum(OVERRIDE_CATEGORIES);
 
 export const ActiveOverrideSchema = z.object({

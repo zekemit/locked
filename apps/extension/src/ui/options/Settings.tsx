@@ -11,7 +11,7 @@ const SYNC_LIMIT_BYTES = 90 * 1024;
 
 export function SyncStatusView({ sync }: { sync: PageData['sync'] }) {
   if (!sync || sync.state === 'off') {
-    return <p className="lk-secondary" data-testid="sync-status" data-state="off">Not mirrored. Your settings stay on this device.</p>;
+    return <p className="lk-secondary" data-testid="sync-status" data-state="off">Backup is off. Your settings stay on this device.</p>;
   }
   if (sync.state === 'paused') {
     return (
@@ -27,7 +27,7 @@ export function SyncStatusView({ sync }: { sync: PageData['sync'] }) {
   }
   return (
     <p className="lk-secondary" data-testid="sync-status" data-state="ok">
-      Mirrored to your Chrome profile{sync.items !== undefined ? `, ${sync.items} items` : ''}{sync.bytes !== undefined ? `, ${Math.round(sync.bytes / 1024)} KB` : ''}{sync.lastWriteAt ? `, last at ${fmtWhen(sync.lastWriteAt)}` : ''}.
+      Backed up to your Chrome profile (one way: this device to Chrome sync){sync.items !== undefined ? `, ${sync.items} items` : ''}{sync.bytes !== undefined ? `, ${Math.round(sync.bytes / 1024)} KB` : ''}{sync.lastWriteAt ? `, last at ${fmtWhen(sync.lastWriteAt)}` : ''}.
     </p>
   );
 }
@@ -89,6 +89,9 @@ export function Settings({ data, snap, onChanged }: { data: PageData; snap: Snap
 
       <section className="opt-card opt-stack">
         <h2 className="lk-label">Sync</h2>
+        <p className="lk-secondary" data-testid="sync-copy">
+          A one-way backup. Locked copies your sites and block sets to Chrome sync, and does not restore them on another device in this version. To move your setup, export it below.
+        </p>
         <SyncStatusView sync={data.sync} />
       </section>
 

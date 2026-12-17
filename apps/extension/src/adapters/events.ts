@@ -1,4 +1,4 @@
-import type { Engine } from '../engine/index.ts';
+import type { Engine, ExternalHost } from '../engine/index.ts';
 
 const WEB: chrome.webNavigation.WebNavigationEventFilter = { url: [{ schemes: ['http', 'https'] }] };
 
@@ -12,6 +12,15 @@ const safely = (label: string, job: Promise<unknown>): void => {
  * Chrome wakes a stopped worker for the event only if the listener existed during the first turn of the script, so nothing
  * in this function may await, and background.ts calls it before doing anything else.
  */
+const DASH_HASH = { overview: 'overview', 'block-sets': 'sets', journal: 'journal', settings: 'settings' } as const;
+
+/** What the hub is allowed to make the browser do. Each method only opens an extension page; none changes a rule. */
+const externalHost: ExternalHost = {
+  incognitoAllowed: () => chrome.extension.isAllowedIncognitoAccess(),
+  openDashboard: async (route) => void (await chrome.tabs.create({ url: chrome.runtime.getURL(`options.html#/${DASH_HASH[route]}`) })),
+  openProposal: async (presetId) => void (await chrome.tabs.create({ url: chrome.runtime.getURL(`options.html#/propose/${presetId}`) })),
+};
+
 export function registerEvents(engine: Engine, gateBase: string): void {
   chrome.runtime.onInstalled.addListener((d) => safely('install', engine.startup(`installed:${d.reason}`)));
   chrome.runtime.onStartup.addListener(() => safely('startup', engine.startup('startup')));
@@ -33,6 +42,14 @@ export function registerEvents(engine: Engine, gateBase: string): void {
   chrome.windows.onFocusChanged.addListener(() => safely('window focus', engine.tabActivity()));
   chrome.tabs.onRemoved.addListener((tabId) => safely('tab removed', engine.tabClosed(tabId)));
   chrome.idle.onStateChanged.addListener((state) => safely('idle', engine.idle(state)));
+
+  // The hub: the one external sender. Origin, frame, size, shape and rate are all checked in the engine, before anything else.
+  chrome.runtime.onMessageExternal.addListener((message, sender, sendResponse) => {
+    engine
+      .external(message, { origin: sender.origin, frameId: sender.frameId }, externalHost)
+      .then(sendResponse, () => sendResponse({ ok: false, protocol: 1, error: { code: 'INTERNAL', message: 'Something went wrong.' } }));
+    return true;
+  });
 
   // Internal command bus: extension pages only (there are no content scripts), never another extension or web page.
   chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {

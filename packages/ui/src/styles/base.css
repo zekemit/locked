@@ -62,7 +62,7 @@ body {
 /* ---- Segmented control and chips ---- */
 .lk-seg { display: flex; gap: 2px; padding: 2px; border: 1px solid var(--border-control); border-radius: var(--radius-md); background: var(--bg-subtle); }
 .lk-seg--wrap { flex-wrap: wrap; }
-.lk-seg__item { position: relative; flex: 1 1 0; min-height: 28px; padding: 0 var(--space-2); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-secondary); font-size: var(--text-label); font-weight: 500; cursor: pointer; white-space: nowrap; }
+.lk-seg__item { position: relative; flex: 1 1 0; min-height: 32px; padding: 0 var(--space-2); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-secondary); font-size: var(--text-label); font-weight: 500; cursor: pointer; white-space: nowrap; }
 .lk-seg__item::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: currentColor; opacity: 0; transition: opacity var(--dur-1) var(--ease-out); pointer-events: none; }
 .lk-seg__item:hover::after { opacity: 0.08; }
 .lk-seg__item[aria-checked="true"] { background: var(--bg-surface); color: var(--text-primary); box-shadow: var(--shadow-subtle); }
@@ -74,10 +74,10 @@ body {
 .lk-chip[disabled] { opacity: 0.45; cursor: not-allowed; }
 
 /* ---- Switch ---- */
-.lk-switch { position: relative; width: 40px; height: 24px; flex: none; border: 1px solid var(--border-control); border-radius: var(--radius-pill); background: var(--bg-subtle); cursor: pointer; padding: 0; }
-.lk-switch__knob { position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: var(--radius-pill); background: var(--text-secondary); transition: transform var(--dur-2) var(--ease-out); }
+.lk-switch { position: relative; width: 52px; height: 32px; flex: none; border: 1px solid var(--border-control); border-radius: var(--radius-pill); background: var(--bg-subtle); cursor: pointer; padding: 0; }
+.lk-switch__knob { position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: var(--radius-pill); background: var(--text-secondary); transition: transform var(--dur-2) var(--ease-out); }
 .lk-switch[aria-checked="true"] { background: var(--action-primary-bg); border-color: var(--action-primary-bg); }
-.lk-switch[aria-checked="true"] .lk-switch__knob { background: var(--action-primary-fg); transform: translateX(16px); }
+.lk-switch[aria-checked="true"] .lk-switch__knob { background: var(--action-primary-fg); transform: translateX(20px); }
 .lk-switch[disabled] { opacity: 0.45; cursor: not-allowed; }
 
 /* ---- Field ---- */
@@ -85,8 +85,9 @@ body {
 .lk-field__row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
 .lk-input { width: 100%; min-height: var(--target-min); padding: 6px var(--space-3); border: 1px solid var(--border-control); border-radius: var(--radius-md); background: var(--bg-surface); color: var(--text-primary); resize: vertical; }
 .lk-input[readonly] { background: var(--bg-subtle); }
-.lk-input[aria-invalid="true"] { border-color: var(--accent-signal); }
-.lk-field__error { font-size: var(--text-label); line-height: var(--leading-label); color: var(--accent-signal-text); }
+.lk-input[aria-invalid="true"] { border-color: var(--text-primary); }
+/* The accent is reserved for lock status and cooling-off (V-ACC-01), so errors read as plain text in the primary colour. */
+.lk-field__error { font-size: var(--text-label); line-height: var(--leading-label); color: var(--text-primary); font-weight: 500; }
 .lk-field__hint { font-size: var(--text-label); line-height: var(--leading-label); color: var(--text-secondary); }
 
 .lk-kbd { display: inline-block; min-width: 20px; padding: 0 6px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--bg-subtle); font: 500 11px / 18px var(--font-mono); text-align: center; }
@@ -95,7 +96,7 @@ body {
 
 /* ---- Banner ---- */
 .lk-banner { display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-3) var(--space-4); border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--bg-surface); }
-.lk-banner--warn { border-color: var(--accent-signal); }
+.lk-banner--warn { border-color: var(--text-primary); }
 .lk-banner__body { flex: 1; min-width: 0; }
 .lk-banner__title { font-weight: 500; }
 .lk-banner__actions { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; margin-top: var(--space-2); }
@@ -159,7 +160,11 @@ body {
 .lk-stack__swatch-5 { background: var(--bg-hover); }
 .lk-details { margin-top: var(--space-2); }
 .lk-details > summary { cursor: pointer; font-size: var(--text-label); color: var(--text-secondary); min-height: var(--target-min); display: flex; align-items: center; }
+.lk-table-wrap { overflow-x: auto; max-width: 100%; }
 .lk-table { width: 100%; border-collapse: collapse; font-size: var(--text-label); }
 .lk-table :where(th, td) { text-align: left; padding: 6px var(--space-2); border-bottom: 1px solid var(--border-hairline); font-weight: 400; }
 .lk-table th { color: var(--text-secondary); font-weight: 500; }
 .lk-table td.lk-num, .lk-table th.lk-num { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+/* The gate shown as a demo inside another page: no full-page padding. */
+.lk-gate--embedded { padding: var(--space-6) 0; max-width: var(--gate-max-width); margin: 0; }

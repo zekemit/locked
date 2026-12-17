@@ -121,7 +121,7 @@ describe('U-PRO-02 internal commands and response envelope', () => {
     expect(ResponseSchema.safeParse({ ok: false, error: { code: 'NOT_A_CODE', message: 'm' } }).success).toBe(false);
     expect(ResponseSchema.safeParse({ ok: false, error: { code: 'INTERNAL' } }).success).toBe(false);
     for (const code of ERROR_CODES) expect(ResponseSchema.safeParse({ ok: false, error: { code, message: 'm' } }).success, code).toBe(true);
-    expect(ERROR_CODES).toEqual(['INVALID_INPUT', 'PROTECTED_HOST', 'UNSUPPORTED_PATTERN', 'COOLING_OFF_ACTIVE', 'REASON_TOO_SHORT', 'DURATION_NOT_ALLOWED', 'FRICTION_REQUIRED', 'QUOTA_EXCEEDED', 'ENGINE_DEGRADED', 'INTERNAL']);
+    expect(ERROR_CODES).toEqual(['INVALID_INPUT', 'PROTECTED_HOST', 'UNSUPPORTED_PATTERN', 'COOLING_OFF_ACTIVE', 'REASON_TOO_SHORT', 'DURATION_NOT_ALLOWED', 'FRICTION_REQUIRED', 'QUOTA_EXCEEDED', 'ENGINE_DEGRADED', 'RATE_LIMITED', 'FORBIDDEN', 'INTERNAL']);
   });
   it('CommandSchema is exported for sender-side typing', () => {
     expect(CommandSchema.safeParse({ t: 'data.export', v: 1 }).success).toBe(true);

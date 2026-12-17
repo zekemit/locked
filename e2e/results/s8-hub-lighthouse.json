@@ -1,0 +1,30 @@
+{
+  "preset": "mobile, simulated throttling (4x CPU, 1.6 Mbps, 150 ms RTT)",
+  "server": "wrangler dev --local (Workers Static Assets)",
+  "routes": {
+    "/": {
+      "score": 100,
+      "lcpMs": 768,
+      "tbtMs": 0,
+      "cls": 0.047
+    },
+    "/presets": {
+      "score": 100,
+      "lcpMs": 765,
+      "tbtMs": 0,
+      "cls": 0
+    },
+    "/insights": {
+      "score": 100,
+      "lcpMs": 1742,
+      "tbtMs": 2,
+      "cls": 0
+    },
+    "/privacy": {
+      "score": 100,
+      "lcpMs": 768,
+      "tbtMs": 0,
+      "cls": 0
+    }
+  }
+}

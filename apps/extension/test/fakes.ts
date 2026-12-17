@@ -1,5 +1,6 @@
 import { createIntlClock, type AlarmSpec, type DnrRule, type ExistingAlarm } from '@locked/core';
 import type { Area, Ports, TabInfo } from '../src/adapters/ports.ts';
+import type { SchemaSpec } from '../src/engine/context.ts';
 import { createEngine, type Engine } from '../src/engine/index.ts';
 
 export interface Fake {
@@ -16,7 +17,7 @@ export interface Fake {
 const clone = <T>(v: T): T => structuredClone(v);
 
 /** An in-memory stand-in for every browser capability the engine uses. `shared` lets a second engine boot on the same "profile". */
-export function makeFake(shared?: Pick<Fake, 'areas' | 'clock'>, tz = 'UTC'): Fake {
+export function makeFake(shared?: Pick<Fake, 'areas' | 'clock'>, tz = 'UTC', schema?: SchemaSpec): Fake {
   const areas = shared?.areas ?? { local: new Map(), sync: new Map(), session: new Map() };
   const clock = shared?.clock ?? { now: Date.UTC(2026, 11, 16, 12, 0, 0) };
   const dnr = { rules: new Map<number, DnrRule>(), updates: 0, failNext: false };
@@ -64,7 +65,7 @@ export function makeFake(shared?: Pick<Fake, 'areas' | 'clock'>, tz = 'UTC'): Fa
     },
     idle: { setDetectionInterval: () => undefined },
   };
-  return { ports, engine: createEngine(ports), areas, dnr, alarms, tabs, navigated, clock };
+  return { ports, engine: createEngine(ports, schema), areas, dnr, alarms, tabs, navigated, clock };
 }
 
 export const SENDER = { tabId: 1, incognito: false } as const;

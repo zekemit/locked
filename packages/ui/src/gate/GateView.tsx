@@ -16,6 +16,8 @@ export interface GateViewProps extends Omit<OverrideFormProps, 'domain'> {
   reducedMotion?: boolean | undefined;
   onReturn: () => void;
   onContinue?: (() => void) | undefined;
+  /** A demo inside another page (the hub): a labelled region instead of `main`, a level-2 heading, and no focus grab on mount. */
+  embedded?: boolean | undefined;
 }
 
 /** The blocked-page gate. Pure presentation: every number it shows comes from persisted state handed in as props. */
@@ -26,15 +28,19 @@ export function GateView(p: GateViewProps) {
   const announcement = useCoolingAnnouncements(p.coolingTotalSec > 0, done, p.coolingTotalSec);
   const remaining = Math.max(0, Math.ceil((p.coolingEndsAt - p.now) / 1000));
 
-  useEffect(() => returnRef.current?.focus(), []);
+  useEffect(() => {
+    if (!p.embedded) returnRef.current?.focus();
+  }, [p.embedded]);
 
+  const Shell = p.embedded ? 'section' : 'main';
+  const Heading = p.embedded ? 'h2' : 'h1';
   return (
-    <main className="lk-gate" data-testid="gate-view">
+    <Shell className={p.embedded ? 'lk-gate lk-gate--embedded' : 'lk-gate'} data-testid="gate-view" {...(p.embedded ? { 'aria-label': 'Gate preview' } : {})}>
       <header className="lk-gate__head">
         {p.setLabel && <p className="lk-label lk-mono lk-secondary">{p.setLabel}</p>}
-        <h1 className="lk-h1 lk-gate__domain" data-testid="gate-domain">
+        <Heading className="lk-h1 lk-gate__domain" data-testid="gate-domain">
           {p.domain}
-        </h1>
+        </Heading>
         <p className="lk-secondary">{p.attemptLine}</p>
       </header>
 
@@ -65,6 +71,6 @@ export function GateView(p: GateViewProps) {
       {open && !p.alreadyAllowed && (
         <OverrideForm domain={p.domain} requireReason={p.requireReason} minReasonLength={p.minReasonLength} maxDurationMin={p.maxDurationMin} onSubmit={p.onSubmit} />
       )}
-    </main>
+    </Shell>
   );
 }

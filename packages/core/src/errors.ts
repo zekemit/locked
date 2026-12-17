@@ -9,6 +9,8 @@ export const ERROR_CODES = [
   'FRICTION_REQUIRED',
   'QUOTA_EXCEEDED',
   'ENGINE_DEGRADED',
+  'RATE_LIMITED',
+  'FORBIDDEN',
   'INTERNAL',
 ] as const;
 

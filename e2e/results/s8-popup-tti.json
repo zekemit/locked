@@ -1,0 +1,7 @@
+{
+  "samples": 20,
+  "medianMs": 82.7,
+  "p95Ms": 110.9,
+  "maxMs": 111,
+  "note": "test-mode build, headless Chrome, warm service worker, 25 loads with the first 5 discarded"
+}

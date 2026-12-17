@@ -9,6 +9,8 @@ import {
   DegradedSchema,
   emptyStats,
   K,
+  MIGRATIONS,
+  migrate,
   parseStored,
   planMigration,
   PrefsSchema,
@@ -37,7 +39,22 @@ export interface LoadedState {
   readonly storedHash: string | null;
   readonly storedDegraded: Degraded | null;
   readonly quarantines: Quarantine[];
+  /** Set when stored data is older than this build's schema: the migrated values, ready to be written back (once, by reconcile). */
+  readonly migration: Migrated | null;
 }
+
+export interface Migrated {
+  readonly from: number;
+  readonly to: number;
+  readonly sets: unknown;
+  readonly prefs: unknown;
+  readonly overrides: unknown;
+  /** Raw rule lists by storage key. */
+  readonly rules: Record<string, unknown>;
+}
+
+/** The schema version this build stamps on what it writes. */
+export const schemaOf = (ctx: Ctx): { current: number; steps: Readonly<Record<number, (data: unknown) => unknown>> } => ctx.schema ?? { current: CURRENT_SCHEMA_VERSION, steps: MIGRATIONS };
 
 const SetsSchema = z.array(BlockSetSchema).max(64);
 const RulesSchema = z.array(BlockRuleSchema).max(5000);
@@ -56,17 +73,48 @@ export async function loadState(ctx: Ctx): Promise<LoadedState> {
     return r.value;
   };
 
-  const plan = planMigration(head[K.cfgVersion]);
-  const readOnly = plan.kind === 'read_only';
-  const sets = take(K.cfgSets, head[K.cfgSets], SetsSchema, [] as BlockSet[]);
-  const prefs = take(K.cfgPrefs, head[K.cfgPrefs], PrefsSchema, DEFAULT_PREFS);
-  const overrides = take(K.ovrActive, head[K.ovrActive], OverridesSchema, [] as ActiveOverride[]);
+  const schema = schemaOf(ctx);
+  const plan = planMigration(head[K.cfgVersion], schema.current);
+  let rawSets = head[K.cfgSets];
+  let rawPrefs = head[K.cfgPrefs];
+  let rawOverrides = head[K.ovrActive];
+  let rawRules: Record<string, unknown> | null = null;
+  let migration: Migrated | null = null;
+  let migrationFailed = false;
+  if (plan.kind === 'migrate') {
+    // Older data: run the pure migration steps over everything the config owns, in memory. Nothing is written here.
+    const ids = Array.isArray(rawSets) ? rawSets.map((s) => (s as { id?: unknown } | null)?.id).filter((x): x is string => typeof x === 'string') : [];
+    const keys: string[] = [];
+    for (const id of ids) {
+      try {
+        keys.push(K.cfgRules(id));
+      } catch {
+        /* a malformed id has no rule list; the schema check below quarantines the set */
+      }
+    }
+    const bundle = { sets: rawSets, prefs: rawPrefs, overrides: rawOverrides, rules: keys.length > 0 ? await storage.get('local', keys) : {} };
+    const m = migrate(bundle, plan.from, plan.to, schema.steps);
+    if (m.ok) {
+      const b = m.value as typeof bundle;
+      rawSets = b.sets;
+      rawPrefs = b.prefs;
+      rawOverrides = b.overrides;
+      rawRules = b.rules;
+      migration = { from: plan.from, to: plan.to, sets: b.sets, prefs: b.prefs, overrides: b.overrides, rules: b.rules };
+    } else {
+      migrationFailed = true; // never write half-migrated data: stay read-only and leave storage as it is
+    }
+  }
+  const readOnly = plan.kind === 'read_only' || migrationFailed;
+  const sets = take(K.cfgSets, rawSets, SetsSchema, [] as BlockSet[]);
+  const prefs = take(K.cfgPrefs, rawPrefs, PrefsSchema, DEFAULT_PREFS);
+  const overrides = take(K.ovrActive, rawOverrides, OverridesSchema, [] as ActiveOverride[]);
   const stats = take('stats', head[K.stats(today)], DailyStatsSchema, emptyStats(today));
 
   const rules: BlockRule[] = [];
   if (sets.length > 0) {
     const keys = sets.map((s) => K.cfgRules(s.id));
-    const raw = await storage.get('local', keys);
+    const raw = rawRules ?? (await storage.get('local', keys));
     for (const s of sets) {
       const list = take(K.cfgRules(s.id), raw[K.cfgRules(s.id)], RulesSchema, [] as BlockRule[]);
       for (const r of list) if (r.setId === s.id) rules.push(r);
@@ -93,6 +141,7 @@ export async function loadState(ctx: Ctx): Promise<LoadedState> {
     storedHash: typeof hash === 'string' ? hash : null,
     storedDegraded: degraded,
     quarantines,
+    migration,
   };
 }
 

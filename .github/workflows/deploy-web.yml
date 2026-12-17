@@ -10,19 +10,35 @@ concurrency:
   group: deploy-web
   cancel-in-progress: false
 jobs:
-  # Slice S7 creates apps/web. Until it exists there is nothing to deploy, so the run ends here, green.
+  # Ends green, with a clear note in the run summary, when there is nothing to deploy yet or the Cloudflare credentials
+  # have not been added. Pushes never spam red runs before the secrets exist (see docs/locked/release.md).
   gate:
     runs-on: ubuntu-latest
     outputs:
-      has_web: ${{ steps.probe.outputs.has_web }}
+      deploy: ${{ steps.probe.outputs.deploy }}
+    env:
+      HAS_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+      HAS_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+      HAS_EXTENSION_ID: ${{ vars.EXTENSION_ID != '' }}
     steps:
       - uses: actions/checkout@v4
       - id: probe
         run: |
-          if [ -f apps/web/package.json ] && [ -f apps/web/wrangler.jsonc ]; then echo "has_web=true" >> "$GITHUB_OUTPUT"; else echo "has_web=false" >> "$GITHUB_OUTPUT"; echo "apps/web does not exist yet (slice S7): skipping deploy." >> "$GITHUB_STEP_SUMMARY"; fi
+          missing=""
+          [ -f apps/web/package.json ] && [ -f apps/web/wrangler.jsonc ] || missing="$missing apps/web"
+          [ "$HAS_TOKEN" = "true" ] || missing="$missing secret:CLOUDFLARE_API_TOKEN"
+          [ "$HAS_ACCOUNT" = "true" ] || missing="$missing secret:CLOUDFLARE_ACCOUNT_ID"
+          [ "$HAS_EXTENSION_ID" = "true" ] || missing="$missing variable:EXTENSION_ID"
+          if [ -z "$missing" ]; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+            echo "Deploy skipped. Missing:$missing. See docs/locked/release.md." >> "$GITHUB_STEP_SUMMARY"
+          fi
   deploy:
     needs: gate
-    if: needs.gate.outputs.has_web == 'true'
+    # Deploys only from main, and only when the gate found everything it needs.
+    if: needs.gate.outputs.deploy == 'true' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment: production
     steps:
@@ -40,5 +56,5 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      - name: Post-deploy header checks (C-HDR-01..03, C-DNS-01)
+      - name: Post-deploy checks (C-HDR-01..03, C-DNS-01, S-05)
         run: bash tooling/post-deploy-check.sh https://locked.innocloud.net

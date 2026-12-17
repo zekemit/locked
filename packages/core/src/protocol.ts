@@ -14,6 +14,7 @@ const dateKey = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 // --- External (hub -> extension), architecture.md section 8 ----------------------------------------
 
 export const DASHBOARD_ROUTES = ['overview', 'block-sets', 'journal', 'settings'] as const;
+export type DashboardRoute = (typeof DASHBOARD_ROUTES)[number];
 
 export const ExternalMessageSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('PING_EXTENSION'), protocol }),
@@ -29,12 +30,12 @@ export function parseExternal(raw: unknown): Result<ExternalMessage> {
   try {
     json = JSON.stringify(raw);
   } catch {
-    return fail('INVALID_INPUT', 'Message is not valid JSON.');
+    return fail('INVALID_INPUT', 'Locked could not read that request. Reload this page and try again.');
   }
-  if (json === undefined) return fail('INVALID_INPUT', 'Message is empty.');
-  if (utf8Bytes(json) > EXTERNAL_MAX_BYTES) return fail('INVALID_INPUT', 'Message too large.');
+  if (json === undefined) return fail('INVALID_INPUT', 'That request was empty. Reload this page and try again.');
+  if (utf8Bytes(json) > EXTERNAL_MAX_BYTES) return fail('INVALID_INPUT', 'That request was too large. Reload this page and try again.');
   const r = ExternalMessageSchema.safeParse(raw);
-  return r.success ? ok(r.data) : fail('INVALID_INPUT', 'Message does not match the protocol.');
+  return r.success ? ok(r.data) : fail('INVALID_INPUT', 'Locked could not read that request. Reload this page and try again.');
 }
 
 // --- Internal commands (extension pages -> service worker) -----------------------------------------
@@ -61,7 +62,7 @@ export type Command = z.infer<typeof CommandSchema>;
 
 export function parseCommand(raw: unknown): Result<Command> {
   const r = CommandSchema.safeParse(raw);
-  return r.success ? ok(r.data) : fail('INVALID_INPUT', 'Command does not match the protocol.');
+  return r.success ? ok(r.data) : fail('INVALID_INPUT', 'Locked could not read that command. Reload the page and try again.');
 }
 
 // --- Response envelope -----------------------------------------------------------------------------

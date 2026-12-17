@@ -11,19 +11,21 @@ const HUB = 'https://locked.innocloud.net/*';
 
 export default defineConfig({
   srcDir: 'src',
-  outDirTemplate: '{{browser}}-mv{{manifestVersion}}{{modeSuffix}}',
+  // `LOCKED_V11=1 wxt build --mode test` builds the "next version" used by the update test (I-UPD-01) next to the normal test build.
+  outDirTemplate: process.env.LOCKED_V11 ? '{{browser}}-mv{{manifestVersion}}{{modeSuffix}}-v11' : '{{browser}}-mv{{manifestVersion}}{{modeSuffix}}',
   modules: ['@wxt-dev/module-react'],
   vite: ({ mode }) => ({
     plugins: [tailwindcss()],
     // Test hooks (clock, idle injection, DNR poisoning) exist only when this is true, and the bundler removes them otherwise.
     // The test build must run the production React (no StrictMode double effects, no dev warnings), so NODE_ENV is pinned.
-    define: { __LOCKED_TEST__: JSON.stringify(mode === 'test'), 'process.env.NODE_ENV': JSON.stringify('production') },
+    define: { __LOCKED_TEST__: JSON.stringify(mode === 'test'), __LOCKED_TEST_SCHEMA__: JSON.stringify(mode === 'test' && process.env.LOCKED_V11 ? 2 : 0), 'process.env.NODE_ENV': JSON.stringify('production') },
     // Pinned with NODE_ENV above: production React needs the production JSX runtime (no jsxDEV).
     oxc: { jsx: { development: false } },
     build: { sourcemap: false },
   }),
   manifest: ({ mode }) => ({
     name: 'Locked',
+    ...(mode === 'test' && process.env.LOCKED_V11 ? { version: '1.1.0' } : {}),
     description: 'A calm, local-first site blocker. Your rules and data never leave this browser.',
     minimum_chrome_version: '128',
     incognito: 'spanning',
